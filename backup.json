@@ -1,0 +1,2893 @@
+{
+  "schemaVersion": 1,
+  "currentPlanId": "custom_1791199924674",
+  "currentDayIndex": 4,
+  "prs": {
+    "machine_chest_press": 133,
+    "lat_pulldown_tight_grip_1793183966526": 109,
+    "t_bar_row": 55,
+    "pec_deck": 85,
+    "smith_shoulder_press": 55,
+    "cable_lateral_raise": 35,
+    "cable_overhead_extension": 50,
+    "rdl": 120,
+    "hack_squat": 75,
+    "abductor_1793290357989": 135,
+    "adductor_1793288243377": 115,
+    "leg_extension": 105,
+    "standing_calf_raise": 90,
+    "machine_shoulder_press": 45,
+    "incline_machine_press_plate_loaded_1794842463399": 70,
+    "tricep_pushdown": 70,
+    "machine_lateral_raise": 60,
+    "cable_spidercurls_1795269457602": 55,
+    "hammer_curl": 85,
+    "overhead_extensions_machine_1791203958244": 45,
+    "ohp": 50,
+    "incline_cable_flys_1793372710677": 35,
+    "machine_row": 133,
+    "leg_press": 189,
+    "leg_curl": 90,
+    "lat_pulldown_shoulder_width_1792765391992": 105,
+    "rear_delt_fly_machine_1791203663555": 40,
+    "bicep_curl": 10,
+    "cable_fly": 45,
+    "lateral_raise": 10,
+    "seated_barbell_curls_1793186172899": 14,
+    "smith_incline_press": 85,
+    "unilateral_triceps_extensions_1793024576563": 30,
+    "unilateral_flys_(_top_to_bottom)_1794233647094": 30,
+    "triceps_cross_overs_1792155583740": 50,
+    "face_pull": 60,
+    "cable_row": 109,
+    "lat_prayer": 85,
+    "seated_leg_curl": 105,
+    "chest_supported_upper_back_row_machine_1793720140428": 80,
+    "cable_curl": 70,
+    "incline_machine_press": 80,
+    "incline_curl": 16,
+    "pendulum_squat": 35,
+    "chest_supported_t_bar": 65,
+    "rear_delt_fly": 10,
+    "hip_thrust": 90,
+    "behind_back_curls_machine_1792157279281": 18,
+    "rope_curl": 70,
+    "high_rows_1792095805807": 80,
+    "lat_pulldown_(shoulder_width)_undergrip_1791881362461": 90,
+    "butterfly_lower_chest_1791805719113": 70,
+    "katana_extensions__1791205244761": 20,
+    "lat_pulldown": 90,
+    "seated_calf_raise": 85,
+    "dumbbell_shoulder_press": 20
+  },
+  "customOverrides": {
+    "custom_1791199924674": {
+      "thu_rest": [
+        "rdl",
+        "hack_squat",
+        "abductor_1793290357989",
+        "adductor_1793288243377",
+        "leg_extension",
+        "standing_calf_raise"
+      ],
+      "fri_cb2": [
+        "machine_chest_press",
+        "lat_pulldown_tight_grip_1793183966526",
+        "t_bar_row",
+        "pec_deck",
+        "smith_shoulder_press",
+        "cable_lateral_raise",
+        "cable_overhead_extension"
+      ],
+      "sat_sa2": [
+        "machine_lateral_raise",
+        "cable_spidercurls_1795269457602",
+        "tricep_pushdown",
+        "hammer_curl",
+        "overhead_extensions_machine_1791203958244",
+        "ohp"
+      ],
+      "mon_cb": [
+        "pec_deck",
+        "machine_shoulder_press",
+        "incline_machine_press_plate_loaded_1794842463399",
+        "cable_lateral_raise",
+        "tricep_pushdown",
+        "cable_overhead_extension"
+      ],
+      "tue_sa": [
+        "machine_row",
+        "lat_pulldown_shoulder_width_1792765391992",
+        "rear_delt_fly_machine_1791203663555",
+        "seated_barbell_curls_1793186172899",
+        "hammer_curl",
+        "bicep_curl"
+      ]
+    }
+  },
+  "goals": {},
+  "customExercises": [
+    {
+      "id": "rear_delt_fly_machine_1791203663555",
+      "name": "Rear Delt Fly Machine",
+      "muscle": "Shoulders",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "overhead_extensions_machine_1791203958244",
+      "name": "Overhead Extensions Machine",
+      "muscle": "Triceps",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "katana_extensions__1791205244761",
+      "name": "Katana Extensions ",
+      "muscle": "Triceps",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "pullover_chest_1791805405680",
+      "name": "Pullover Chest",
+      "muscle": "Chest",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "butterfly_lower_chest_1791805719113",
+      "name": "Butterfly lower Chest",
+      "muscle": "Chest",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "lat_pulldown_(shoulder_width)_undergrip_1791881362461",
+      "name": "Lat Pulldown (shoulder width) undergrip",
+      "muscle": "Back",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "reverse_grip_incline_bench_press_1792093235512",
+      "name": "Reverse grip incline bench press",
+      "muscle": "Chest",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "high_rows_1792095805807",
+      "name": "High rows",
+      "muscle": "Back",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "triceps_cross_overs_1792155583740",
+      "name": "Triceps Cross overs",
+      "muscle": "Triceps",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "behind_back_curls_machine_1792157279281",
+      "name": "Behind back curls Machine",
+      "muscle": "Biceps",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "lat_pulldown_shoulder_width_1792765391992",
+      "name": "Lat Pulldown shoulder width",
+      "muscle": "Back",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "unilateral_triceps_extensions_1793024576563",
+      "name": "Unilateral Triceps Extensions",
+      "muscle": "Triceps",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "lat_pulldown_tight_grip_1793183966526",
+      "name": "Lat Pulldown tight grip",
+      "muscle": "Back",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "seated_barbell_curls_1793186172899",
+      "name": "Seated Barbell curls",
+      "muscle": "Biceps",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "adductor_1793288243377",
+      "name": "Adductor",
+      "muscle": "Quads",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "abductor_1793290357989",
+      "name": "Abductor",
+      "muscle": "Glutes",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "incline_cable_flys_1793372710677",
+      "name": "Incline cable flys",
+      "muscle": "Chest",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "chest_supported_upper_back_row_machine_1793720140428",
+      "name": "Chest Supported Upper Back Row Machine",
+      "muscle": "Back",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "unilateral_flys_(_top_to_bottom)_1794233647094",
+      "name": "Unilateral flys ( top to bottom)",
+      "muscle": "Chest",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "incline_machine_press_plate_loaded_1794842463399",
+      "name": "Incline Machine Press Plate loaded",
+      "muscle": "Chest",
+      "type": "Custom",
+      "substitutes": []
+    },
+    {
+      "id": "cable_spidercurls_1795269457602",
+      "name": "Cable Spidercurls",
+      "muscle": "Biceps",
+      "type": "Custom",
+      "substitutes": []
+    }
+  ],
+  "startDate": "2026-10-05T11:31:24.300Z",
+  "logs": [
+    {
+      "date": "2026-11-28T13:34:28.895Z",
+      "planId": "custom_1791199924674",
+      "dayId": "fri_cb2",
+      "exercises": [
+        {
+          "id": "machine_chest_press",
+          "sets": [
+            {
+              "weight": "120",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "110",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "85",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "lat_pulldown_tight_grip_1793183966526",
+          "sets": [
+            {
+              "weight": "90",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "80",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "t_bar_row",
+          "sets": [
+            {
+              "weight": "55",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "13",
+              "done": true
+            },
+            {
+              "weight": "20",
+              "reps": "16",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "pec_deck",
+          "sets": [
+            {
+              "weight": "85",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "70",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "smith_shoulder_press",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "20",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "cable_lateral_raise",
+          "sets": [
+            {
+              "weight": "20",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "15",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "cable_overhead_extension",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "35",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ],
+      "startedAt": "2026-11-28T12:06:01.148Z",
+      "endedAt": "2026-11-28T13:34:28.895Z",
+      "durationSec": 5280,
+      "rpe": 7
+    },
+    {
+      "date": "2026-11-25T13:12:15.072Z",
+      "planId": "custom_1791199924674",
+      "dayId": "thu_rest",
+      "exercises": [
+        {
+          "id": "rdl",
+          "sets": [
+            {
+              "weight": "110",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "110",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "hack_squat",
+          "sets": [
+            {
+              "weight": "75",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "abductor_1793290357989",
+          "sets": [
+            {
+              "weight": "135",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "125",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "adductor_1793288243377",
+          "sets": [
+            {
+              "weight": "115",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "105",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "leg_extension",
+          "sets": [
+            {
+              "weight": "105",
+              "reps": "11",
+              "done": true
+            },
+            {
+              "weight": "105",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "standing_calf_raise",
+          "sets": [
+            {
+              "weight": "70",
+              "reps": "20",
+              "done": true
+            },
+            {
+              "weight": "70",
+              "reps": "15",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ],
+      "startedAt": "2026-11-25T11:58:46.246Z",
+      "endedAt": "2026-11-25T13:12:15.072Z",
+      "durationSec": 4380,
+      "rpe": 8
+    },
+    {
+      "date": "2026-11-23T21:04:57.349Z",
+      "planId": "custom_1791199924674",
+      "dayId": "mon_cb",
+      "exercises": [
+        {
+          "id": "pec_deck",
+          "sets": [
+            {
+              "weight": "80",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "65",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "Andere Fly Machine",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "machine_shoulder_press",
+          "sets": [
+            {
+              "weight": "45",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "45",
+              "reps": "9",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "incline_machine_press_plate_loaded_1794842463399",
+          "sets": [
+            {
+              "weight": "70",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "20",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "Letzter Satz supersatz",
+          "machine": "Gym80"
+        },
+        {
+          "id": "cable_lateral_raise",
+          "sets": [
+            {
+              "weight": "20",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "15",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "15",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "tricep_pushdown",
+          "sets": [
+            {
+              "weight": "60",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "55",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "cable_overhead_extension",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "5",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ],
+      "startedAt": "2026-11-23T19:54:50.706Z",
+      "endedAt": "2026-11-23T21:04:57.349Z",
+      "durationSec": 4200,
+      "rpe": 8
+    },
+    {
+      "date": "2026-11-21T14:28:24.294Z",
+      "planId": "custom_1791199924674",
+      "dayId": "sat_sa2",
+      "exercises": [
+        {
+          "id": "machine_lateral_raise",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "cable_spidercurls_1795269457602",
+          "sets": [
+            {
+              "weight": "55",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "tricep_pushdown",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "55",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "hammer_curl",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "9",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "overhead_extensions_machine_1791203958244",
+          "sets": [
+            {
+              "weight": "35",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "ohp",
+          "sets": [
+            {
+              "weight": "40",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ],
+      "startedAt": "2026-11-21T13:28:05.907Z",
+      "endedAt": "2026-11-21T14:28:24.294Z",
+      "durationSec": 3600,
+      "rpe": 8
+    },
+    {
+      "date": "2026-11-20T18:48:39.288Z",
+      "planId": "custom_1791199924674",
+      "dayId": "fri_cb2",
+      "exercises": [
+        {
+          "id": "incline_cable_flys_1793372710677",
+          "sets": [
+            {
+              "weight": "35",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "35",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "machine_row",
+          "sets": [
+            {
+              "weight": "125",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "105",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "machine_chest_press",
+          "sets": [
+            {
+              "weight": "120",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "110",
+              "reps": "5",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "lat_pulldown_tight_grip_1793183966526",
+          "sets": [
+            {
+              "weight": "105",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "90",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "80",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "pec_deck",
+          "sets": [
+            {
+              "weight": "80",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "80",
+              "reps": "5",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "t_bar_row",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "13",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        }
+      ],
+      "startedAt": "2026-11-20T17:31:54.071Z",
+      "endedAt": "2026-11-20T18:48:39.288Z",
+      "durationSec": 4620,
+      "rpe": 9
+    },
+    {
+      "date": "2026-11-19T15:01:03.910Z",
+      "planId": "custom_1791199924674",
+      "dayId": "thu_rest",
+      "exercises": [
+        {
+          "id": "rdl",
+          "sets": [
+            {
+              "weight": "110",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "110",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "leg_press",
+          "sets": [
+            {
+              "weight": "133",
+              "reps": "11",
+              "done": true
+            },
+            {
+              "weight": "149",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "133",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "abductor_1793290357989",
+          "sets": [
+            {
+              "weight": "120",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "110",
+              "reps": "12",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "adductor_1793288243377",
+          "sets": [
+            {
+              "weight": "115",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "100",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "leg_curl",
+          "sets": [
+            {
+              "weight": "90",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "75",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        }
+      ],
+      "startedAt": "2026-11-19T13:57:26.235Z",
+      "endedAt": "2026-11-19T15:01:03.910Z",
+      "durationSec": 3840,
+      "rpe": 7
+    },
+    {
+      "date": "2026-11-17T18:33:32.992Z",
+      "planId": "custom_1791199924674",
+      "dayId": "tue_sa",
+      "exercises": [
+        {
+          "id": "machine_row",
+          "sets": [
+            {
+              "weight": "125",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "133",
+              "reps": "5",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "lat_pulldown_shoulder_width_1792765391992",
+          "sets": [
+            {
+              "weight": "105",
+              "reps": "4",
+              "done": true
+            },
+            {
+              "weight": "90",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "80",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "rear_delt_fly_machine_1791203663555",
+          "sets": [
+            {
+              "weight": "35",
+              "reps": "11",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "seated_barbell_curls_1793186172899",
+          "sets": [],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "hammer_curl",
+          "sets": [
+            {
+              "weight": "70",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "55",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "bicep_curl",
+          "sets": [
+            {
+              "weight": "10",
+              "reps": "110",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ],
+      "startedAt": "2026-11-17T17:11:40.398Z",
+      "endedAt": "2026-11-17T18:33:32.992Z",
+      "durationSec": 4920,
+      "rpe": 7
+    },
+    {
+      "date": "2026-11-16T16:13:05.779Z",
+      "planId": "custom_1791199924674",
+      "dayId": "mon_cb",
+      "exercises": [
+        {
+          "id": "cable_fly",
+          "sets": [
+            {
+              "weight": "45",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "smith_shoulder_press",
+          "sets": [
+            {
+              "weight": "55",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "5",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "incline_machine_press_plate_loaded_1794842463399",
+          "sets": [
+            {
+              "weight": "70",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "65",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "4",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "lateral_raise",
+          "sets": [
+            {
+              "weight": "10",
+              "reps": "11",
+              "done": true
+            },
+            {
+              "weight": "10",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "7",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "tricep_pushdown",
+          "sets": [
+            {
+              "weight": "60",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "cable_fly",
+          "sets": [
+            {
+              "weight": "45",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "overhead_extensions_machine_1791203958244",
+          "sets": [
+            {
+              "weight": "45",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ],
+      "startedAt": "2026-11-16T15:08:36.089Z",
+      "endedAt": "2026-11-16T16:13:05.779Z",
+      "durationSec": 4440,
+      "rpe": 9
+    },
+    {
+      "date": "2026-11-14T17:31:22.731Z",
+      "planId": "custom_1791199924674",
+      "dayId": "sat_sa2",
+      "exercises": [
+        {
+          "id": "machine_lateral_raise",
+          "sets": [
+            {
+              "weight": "60",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "seated_barbell_curls_1793186172899",
+          "sets": [
+            {
+              "weight": "12",
+              "reps": "11",
+              "done": true
+            },
+            {
+              "weight": "12",
+              "reps": "9",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "tricep_pushdown",
+          "sets": [
+            {
+              "weight": "60",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "hammer_curl",
+          "sets": [
+            {
+              "weight": "85",
+              "reps": "3",
+              "done": true
+            },
+            {
+              "weight": "65",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "cable_overhead_extension",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "Hips height ",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "smith_shoulder_press",
+          "sets": [
+            {
+              "weight": "55",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ],
+      "startedAt": "2026-11-14T15:57:00.283Z",
+      "endedAt": "2026-11-14T17:31:22.731Z",
+      "durationSec": 5640,
+      "rpe": 7
+    },
+    {
+      "date": "2026-11-13T21:06:27.942Z",
+      "planId": "custom_1791199924674",
+      "dayId": "fri_cb2",
+      "exercises": [
+        {
+          "id": "incline_cable_flys_1793372710677",
+          "sets": [
+            {
+              "weight": "35",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "35",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "30",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "t_bar_row",
+          "sets": [
+            {
+              "weight": "45",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "45",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "35",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "machine_chest_press",
+          "sets": [
+            {
+              "weight": "133",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "117",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "lat_pulldown_tight_grip_1793183966526",
+          "sets": [
+            {
+              "weight": "105",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "95",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "85",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-12T10:52:18.416Z",
+      "planId": "custom_1791199924674",
+      "dayId": "thu_rest",
+      "exercises": [
+        {
+          "id": "rdl",
+          "sets": [
+            {
+              "weight": "110",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "110",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "leg_extension",
+          "sets": [
+            {
+              "weight": "105",
+              "reps": "13",
+              "done": true
+            },
+            {
+              "weight": "105",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "leg_curl",
+          "sets": [
+            {
+              "weight": "75",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "90",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "leg_press",
+          "sets": [
+            {
+              "weight": "165",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "165",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "165",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-09T15:38:12.247Z",
+      "planId": "custom_1791199924674",
+      "dayId": "mon_cb",
+      "exercises": [
+        {
+          "id": "smith_incline_press",
+          "sets": [
+            {
+              "weight": "85",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "80",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "70",
+              "reps": "5",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "smith_shoulder_press",
+          "sets": [
+            {
+              "weight": "55",
+              "reps": "4",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "30",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "machine_chest_press",
+          "sets": [
+            {
+              "weight": "125",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "101",
+              "reps": "9",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "machine_lateral_raise",
+          "sets": [
+            {
+              "weight": "60",
+              "reps": "4",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "unilateral_triceps_extensions_1793024576563",
+          "sets": [
+            {
+              "weight": "25",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "unilateral_flys_(_top_to_bottom)_1794233647094",
+          "sets": [
+            {
+              "weight": "30",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "30",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "tricep_pushdown",
+          "sets": [
+            {
+              "weight": "55",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "overhead_extensions_machine_1791203958244",
+          "sets": [
+            {
+              "weight": "45",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "35",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-07T17:44:42.796Z",
+      "planId": "custom_1791199924674",
+      "dayId": "sat_sa2",
+      "exercises": [
+        {
+          "id": "smith_shoulder_press",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "30",
+              "reps": "13",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "machine_lateral_raise",
+          "sets": [
+            {
+              "weight": "55",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "12",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "seated_barbell_curls_1793186172899",
+          "sets": [
+            {
+              "weight": "12",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "12",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "triceps_cross_overs_1792155583740",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "hammer_curl",
+          "sets": [
+            {
+              "weight": "85",
+              "reps": "2",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "55",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "cable_overhead_extension",
+          "sets": [
+            {
+              "weight": "35",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "35",
+              "reps": "15",
+              "done": true
+            },
+            {
+              "weight": "45",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "face_pull",
+          "sets": [
+            {
+              "weight": "40",
+              "reps": "12",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "15",
+              "done": true
+            },
+            {
+              "weight": "35",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-06T16:55:19.974Z",
+      "planId": "custom_1791199924674",
+      "dayId": "fri_cb2",
+      "exercises": [
+        {
+          "id": "smith_incline_press",
+          "sets": [
+            {
+              "weight": "70",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "80",
+              "reps": "5",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "pec_deck",
+          "sets": [
+            {
+              "weight": "70",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "80",
+              "reps": "5",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "machine_chest_press",
+          "sets": [
+            {
+              "weight": "125",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "125",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "lat_pulldown_tight_grip_1793183966526",
+          "sets": [
+            {
+              "weight": "105",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "90",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "cable_row",
+          "sets": [
+            {
+              "weight": "100",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "85",
+              "reps": "9",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "lat_prayer",
+          "sets": [
+            {
+              "weight": "70",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "12",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-04T20:23:16.218Z",
+      "planId": "custom_1791199924674",
+      "dayId": "wed_legs",
+      "exercises": [
+        {
+          "id": "leg_press",
+          "sets": [
+            {
+              "weight": "189",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "173",
+              "reps": "9",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "rdl",
+          "sets": [
+            {
+              "weight": "120",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "100",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "abductor_1793290357989",
+          "sets": [
+            {
+              "weight": "120",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "105",
+              "reps": "12",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "standing_calf_raise",
+          "sets": [
+            {
+              "weight": "90",
+              "reps": "14",
+              "done": true
+            },
+            {
+              "weight": "90",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "seated_leg_curl",
+          "sets": [
+            {
+              "weight": "105",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "80",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "80",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-03T16:31:00.430Z",
+      "planId": "custom_1791199924674",
+      "dayId": "tue_sa",
+      "exercises": [
+        {
+          "id": "chest_supported_upper_back_row_machine_1793720140428",
+          "sets": [
+            {
+              "weight": "70",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "80",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "80",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "lat_pulldown_shoulder_width_1792765391992",
+          "sets": [
+            {
+              "weight": "93",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "85",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "80",
+              "reps": "4",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "rear_delt_fly_machine_1791203663555",
+          "sets": [
+            {
+              "weight": "40",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "35",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "25",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "seated_barbell_curls_1793186172899",
+          "sets": [
+            {
+              "weight": "14",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "14",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "hammer_curl",
+          "sets": [
+            {
+              "weight": "60",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "45",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "cable_curl",
+          "sets": [
+            {
+              "weight": "60",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-02T22:13:10.485Z",
+      "planId": "custom_1791199924674",
+      "dayId": "mon_cb",
+      "exercises": [
+        {
+          "id": "incline_machine_press",
+          "sets": [
+            {
+              "weight": "70",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "5",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "smith_shoulder_press",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "12",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "machine_lateral_raise",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "45",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "cable_overhead_extension",
+          "sets": [
+            {
+              "weight": "45",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "35",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "30",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "cable_fly",
+          "sets": [
+            {
+              "weight": "45",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "35",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "30",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "machine_chest_press",
+          "sets": [
+            {
+              "weight": "109",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-31T11:23:36.627Z",
+      "planId": "custom_1791199924674",
+      "dayId": "sat_sa2",
+      "exercises": [
+        {
+          "id": "machine_shoulder_press",
+          "sets": [
+            {
+              "weight": "35",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "30",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "Gewicht mehr in der Dehnung ",
+          "machine": "Gym80"
+        },
+        {
+          "id": "machine_lateral_raise",
+          "sets": [
+            {
+              "weight": "60",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "45",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "incline_curl",
+          "sets": [
+            {
+              "weight": "16",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "16",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "14",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "unilateral_triceps_extensions_1793024576563",
+          "sets": [
+            {
+              "weight": "30",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "25",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "20",
+              "reps": "9",
+              "done": true
+            }
+          ],
+          "note": "Assisted reps ",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "hammer_curl",
+          "sets": [
+            {
+              "weight": "70",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "cable_overhead_extension",
+          "sets": [
+            {
+              "weight": "30",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "25",
+              "reps": "12",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-30T16:01:20.933Z",
+      "planId": "custom_1791199924674",
+      "dayId": "fri_cb2",
+      "exercises": [
+        {
+          "id": "incline_cable_flys_1793372710677",
+          "sets": [
+            {
+              "weight": "30",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "25",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "22",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "cable_row",
+          "sets": [
+            {
+              "weight": "101",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "93",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "85",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "machine_chest_press",
+          "sets": [
+            {
+              "weight": "117",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "125",
+              "reps": "4",
+              "done": true
+            },
+            {
+              "weight": "101",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "lat_prayer",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "15",
+              "done": true
+            },
+            {
+              "weight": "70",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-29T16:36:57.981Z",
+      "planId": "custom_1791199924674",
+      "dayId": "thu_rest",
+      "exercises": [
+        {
+          "id": "pendulum_squat",
+          "sets": [
+            {
+              "weight": "35",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "35",
+              "reps": "9",
+              "done": true
+            },
+            {
+              "weight": "15",
+              "reps": "12",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "leg_extension",
+          "sets": [
+            {
+              "weight": "60",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "15",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "seated_leg_curl",
+          "sets": [
+            {
+              "weight": "80",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "105",
+              "reps": "4",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "standing_calf_raise",
+          "sets": [
+            {
+              "weight": "90",
+              "reps": "12",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "20",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "machine_lateral_raise",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "adductor_1793288243377",
+          "sets": [
+            {
+              "weight": "100",
+              "reps": "12",
+              "done": true
+            },
+            {
+              "weight": "115",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "abductor_1793290357989",
+          "sets": [
+            {
+              "weight": "115",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "100",
+              "reps": "12",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-28T11:32:05.922Z",
+      "planId": "custom_1791199924674",
+      "dayId": "wed_legs",
+      "exercises": [
+        {
+          "id": "lat_pulldown_tight_grip_1793183966526",
+          "sets": [
+            {
+              "weight": "101",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "109",
+              "reps": "4",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "chest_supported_t_bar",
+          "sets": [
+            {
+              "weight": "65",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "40",
+              "reps": "12",
+              "done": true
+            },
+            {
+              "weight": "25",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "lat_prayer",
+          "sets": [
+            {
+              "weight": "70",
+              "reps": "12",
+              "done": true
+            },
+            {
+              "weight": "85",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "rear_delt_fly",
+          "sets": [
+            {
+              "weight": "10",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "6",
+              "reps": "14",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "seated_barbell_curls_1793186172899",
+          "sets": [
+            {
+              "weight": "14",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "14",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "hammer_curl",
+          "sets": [
+            {
+              "weight": "70",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "55",
+              "reps": "8",
+              "done": true
+            },
+            {
+              "weight": "80",
+              "reps": "1",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-26T14:41:47.109Z",
+      "planId": "custom_1791199924674",
+      "dayId": "mon_cb",
+      "exercises": [
+        {
+          "id": "incline_machine_press",
+          "sets": [
+            {
+              "weight": "80",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "70",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "70",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "smith_shoulder_press",
+          "sets": [
+            {
+              "weight": "50",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "machine_lateral_raise",
+          "sets": [
+            {
+              "weight": "45",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "60",
+              "reps": "5",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "7",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "unilateral_triceps_extensions_1793024576563",
+          "sets": [
+            {
+              "weight": "25",
+              "reps": "7",
+              "done": true
+            },
+            {
+              "weight": "20",
+              "reps": "8",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "pec_deck",
+          "sets": [
+            {
+              "weight": "60",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "70",
+              "reps": "4",
+              "done": true
+            },
+            {
+              "weight": "50",
+              "reps": "6",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        },
+        {
+          "id": "cable_overhead_extension",
+          "sets": [
+            {
+              "weight": "20",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "35",
+              "reps": "5",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Gym80"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-24T14:41:07.054Z",
+      "planId": "custom_1791199924674",
+      "dayId": "sat_sa2",
+      "exercises": [
+        {
+          "id": "rdl",
+          "sets": [
+            {
+              "weight": "100",
+              "reps": "10",
+              "done": true
+            },
+            {
+              "weight": "120",
+              "reps": "6",
+              "done": true
+            },
+            {
+              "weight": "100",
+              "reps": "10",
+              "done": true
+            }
+          ],
+          "note": "",
+          "machine": "Free Weights"
+        },
+        {
+          "id": "hack_squat",
+          "sets": [
+            {
+              "weight": "45",
+              "reps": "12",
+              "done": true
+            }
+          ]
+        }]
+      }
+    ]
+}
