@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { de } from 'date-fns/locale';
 import { isRestDayName, dayLabel } from '../data/plans';
 import { DayPicker } from './DayPicker';
+import { machineLabel } from '../data/exercises';
 import { logDurationMin, logLoadAU } from '../lib/progression';
 import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, format, isSameMonth, isSameDay, addMonths, subMonths, parseISO } from 'date-fns';
 
@@ -194,7 +195,10 @@ export const CalendarView = ({ onEditWorkout }) => {
 
                                 return (
                                     <div key={idx} style={{ padding: '12px', background: 'var(--bg-card-highlight)', borderRadius: '12px' }}>
-                                        <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: '8px' }}>{exerciseInfo.name}</div>
+                                        <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: '8px' }}>
+                                            {exerciseInfo.name}
+                                            {ex.machine && ex.machine !== 'Free Weights' ? <span style={{ fontWeight: 400, color: 'var(--text-tertiary)' }}> · {machineLabel(ex.machine)}</span> : null}
+                                        </div>
                                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                                             {ex.sets.map((set, sIdx) => (
                                                 <div key={sIdx} style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', background: 'var(--bg-main)', padding: '4px 8px', borderRadius: '6px' }}>

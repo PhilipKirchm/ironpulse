@@ -8,11 +8,11 @@ import { ExerciseCard } from './ExerciseCard';
 import { useData } from '../hooks/useData';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, Edit2, Check, Search, X, Plus, Save, Moon } from 'lucide-react';
-import { MUSCLE_GROUPS, muscleLabel, typeLabel } from '../data/exercises';
+import { MUSCLE_GROUPS, muscleLabel, typeLabel, machineLabel } from '../data/exercises';
 import confetti from 'canvas-confetti';
 
 export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
-    const { getExercisesForDay, customizeDay, saveWorkout, updateLog, data, addCustomExercise, getAllExercises, saveWorkoutDraft, clearWorkoutDraft, setMachineSelection, getMachineSelection, getLastLoggedSession, isDeloadWeek } = useData();
+    const { getExercisesForDay, customizeDay, saveWorkout, updateLog, data, addCustomExercise, getAllExercises, saveWorkoutDraft, clearWorkoutDraft, setMachineSelection, getMachineSelection, getLastLoggedSession, isDeloadWeek, bestsByExercise } = useData();
     const [exercises, setExercises] = useState([]);
     const [setsData, setSetsData] = useState({});
     const [notes, setNotes] = useState({}); // Stores notes per exerciseId
@@ -319,7 +319,10 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
             ? { color: advice.level === 'low' ? 'var(--danger)' : '#ff9f0a', title: advice.title, text: advice.text }
             : null);
     const targetFor = (exId) => {
-        const last = getLastLoggedSession(exId);
+        const last = getLastLoggedSession(exId, machineSelections[exId] || 'Free Weights');
+        if (last?.otherMachine) {
+            return { text: 'Gewicht am neuen Gerät herantasten', label: `Einstieg bei RPE 7, zuletzt auf ${machineLabel(last.machine)}`, setCount: null, kind: 'newMachine' };
+        }
         return last ? suggestNext(last.sets, { factor, deload, lastRpe: last.rpe }) : null;
     };
 
@@ -370,8 +373,8 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
                         isEditing={isEditing}
                         onRemove={() => handleRemove(ex.id)}
                         onSwap={() => handleSwap(ex.id)}
-                        pr={data.prs[ex.id]}
-                        lastSession={getLastLoggedSession(ex.id)}
+                        pr={bestsByExercise[ex.id]?.byMachine?.[machineSelections[ex.id] || 'Free Weights']}
+                        lastSession={getLastLoggedSession(ex.id, machineSelections[ex.id] || 'Free Weights')}
                         machineSelection={machineSelections[ex.id]}
                         onMachineChange={(mfg) => handleMachineChange(ex.id, mfg)}
                         onSetCompleted={handleSetCompleted}

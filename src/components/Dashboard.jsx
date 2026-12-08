@@ -3,13 +3,13 @@ import { useData } from '../hooks/useData';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { isRestDayName, dayLabel } from '../data/plans';
-import { muscleLabel } from '../data/exercises';
+import { muscleLabel, machineLabel } from '../data/exercises';
 import { DayPicker } from './DayPicker';
 import { WellnessCard } from './WellnessCard';
 import { Settings, Play, Dumbbell, Calendar, ChevronRight, ChevronDown, Check } from 'lucide-react';
 
 export const Dashboard = ({ onStartWorkout, onOpenSettings }) => {
-    const { getCurrentDay, hasCompletedWorkoutToday, getNextTrainingDay, data, getPlan, getAllExercises, getCycleInfo } = useData();
+    const { getCurrentDay, hasCompletedWorkoutToday, getNextTrainingDay, data, getPlan, getAllExercises, getCycleInfo, bestsByExercise } = useData();
     const currentDay = getCurrentDay();
     const [openMuscle, setOpenMuscle] = useState(null);
     const [pickerOpen, setPickerOpen] = useState(false);
@@ -110,7 +110,7 @@ export const Dashboard = ({ onStartWorkout, onOpenSettings }) => {
                             const ex = allExercises.find(e => e.id === id);
                             const muscle = ex ? ex.muscle : 'Other';
                             if (!prsByMuscle[muscle]) prsByMuscle[muscle] = [];
-                            prsByMuscle[muscle].push({ id, weight, name: ex ? ex.name : id.replace(/_/g, ' ') });
+                            prsByMuscle[muscle].push({ id, weight, name: ex ? ex.name : id.replace(/_/g, ' '), bests: bestsByExercise[id] });
                         });
 
                         return Object.entries(prsByMuscle).map(([muscle, prs]) => {
@@ -139,7 +139,7 @@ export const Dashboard = ({ onStartWorkout, onOpenSettings }) => {
                                                 style={{ overflow: 'hidden' }}
                                             >
                                                 <div style={{ padding: '0 16px 16px 16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '12px' }}>
-                                                    {prs.map(({ id, weight, name }, i) => (
+                                                    {prs.map(({ id, weight, name, bests }, i) => (
                                                         <div key={id} style={{ background: 'var(--bg-main)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border)' }}>
                                                             <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                                                 {name}
@@ -147,6 +147,20 @@ export const Dashboard = ({ onStartWorkout, onOpenSettings }) => {
                                                             <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>
                                                                 {weight}<span style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)', marginLeft: '2px' }}>kg</span>
                                                             </div>
+                                                            {(() => {
+                                                                const entries = Object.entries((bests && bests.byMachine) || {});
+                                                                if (entries.length > 1) {
+                                                                    return (
+                                                                        <div style={{ marginTop: '6px', fontSize: '0.7rem', color: 'var(--text-tertiary)' }}>
+                                                                            {entries.sort((a, b) => b[1] - a[1]).map(([m, w]) => <div key={m}>{machineLabel(m)}: {w} kg</div>)}
+                                                                        </div>
+                                                                    );
+                                                                }
+                                                                const only = bests && bests.overall && bests.overall.machine;
+                                                                return only && only !== 'Free Weights'
+                                                                    ? <div style={{ marginTop: '4px', fontSize: '0.7rem', color: 'var(--text-tertiary)' }}>{machineLabel(only)}</div>
+                                                                    : null;
+                                                            })()}
                                                         </div>
                                                     ))}
                                                 </div>

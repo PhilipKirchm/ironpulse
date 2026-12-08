@@ -274,26 +274,53 @@ function useDataProvider() {
         });
     };
 
-    const getLastLoggedSession = (exerciseId) => {
-        if (logsNewestFirst.length === 0) return null;
-        for (const log of logsNewestFirst) {
-            if (!log.exercises) continue;
-            const ex = log.exercises.find(e => e.id === exerciseId);
-            if (ex && ex.sets && ex.sets.length > 0) {
+    // Letzte Einheit einer Uebung. Mit machine: bevorzugt die letzte Einheit auf demselben Geraet
+    // (Gewichte verschiedener Geraete sind nicht direkt vergleichbar). Gibt es keine, kommt die
+    // letzte Einheit eines anderen Geraets mit otherMachine = true.
+    const getLastLoggedSession = (exerciseId, machine = null) => {
+        const find = (onlyMachine) => {
+            for (const log of logsNewestFirst) {
+                if (!log.exercises) continue;
+                const ex = log.exercises.find(e => e.id === exerciseId);
+                if (!ex || !ex.sets || ex.sets.length === 0) continue;
+                const exMachine = ex.machine || 'Free Weights';
+                if (onlyMachine && exMachine !== onlyMachine) continue;
                 const validSets = ex.sets.filter(s => s.weight !== '' && s.weight !== undefined && s.weight !== null);
                 if (validSets.length > 0) {
                     return {
                         date: log.date,
                         sets: validSets,
                         note: ex.note || '',
-                        machine: ex.machine || 'Free Weights',
+                        machine: exMachine,
                         rpe: log.rpe ?? null
                     };
                 }
             }
+            return null;
+        };
+        if (machine) {
+            const same = find(machine);
+            if (same) return { ...same, otherMachine: false };
         }
-        return null;
+        const any = find(null);
+        return any ? { ...any, otherMachine: Boolean(machine) && any.machine !== machine } : null;
     };
+
+    // Bestleistungen je Uebung und Geraet: { exId: { overall: { weight, machine }, byMachine: { Gym80: 100, ... } } }
+    const bestsByExercise = useMemo(() => {
+        const out = {};
+        (data.logs || []).forEach(log => (log.exercises || []).forEach(ex => {
+            const m = ex.machine || 'Free Weights';
+            (ex.sets || []).forEach(s => {
+                const w = parseFloat(s.weight);
+                if (isNaN(w) || w <= 0) return;
+                const e = out[ex.id] || (out[ex.id] = { overall: { weight: 0, machine: m }, byMachine: {} });
+                if (w > (e.byMachine[m] || 0)) e.byMachine[m] = w;
+                if (w > e.overall.weight) e.overall = { weight: w, machine: m };
+            });
+        }));
+        return out;
+    }, [data.logs]);
 
     const getExerciseStats = (exerciseId) => {
         const pr = data.prs[exerciseId] || 0;
@@ -679,6 +706,7 @@ function useDataProvider() {
         importUserData,
         setMachineSelection,
         getMachineSelection,
+        bestsByExercise,
         updateCustomPlan,
         duplicatePlan,
         deleteCustomPlan,

@@ -34,7 +34,7 @@ export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onS
                 done: false
             }));
             onUpdateSets(exercise.id, newSets);
-            if (lastSession.machine && onMachineChange) {
+            if (lastSession.machine && onMachineChange && !lastSession.otherMachine) {
                 onMachineChange(lastSession.machine);
             }
         }
@@ -53,7 +53,7 @@ export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onS
                 </div>
                 {pr > 0 && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(255, 215, 0, 0.12)', color: '#FFD700', fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', fontWeight: '700', border: '1px solid rgba(255, 215, 0, 0.3)' }}>
-                        <Trophy size={13} /> PR: {pr}kg
+                        <Trophy size={13} /> PR: {pr}kg{machineSelection && machineSelection !== 'Free Weights' ? ` · ${machineLabel(machineSelection)}` : ''}
                     </div>
                 )}
             </div>
@@ -61,7 +61,9 @@ export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onS
             {!isEditing && lastSession && lastSession.sets && lastSession.sets.length > 0 && (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(10, 132, 255, 0.08)', border: '1px solid rgba(10, 132, 255, 0.2)', padding: '8px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                     <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginRight: '8px' }}>
-                        <span style={{ color: 'var(--primary)', fontWeight: 600, marginRight: '4px' }}>Letztes Mal:</span>
+                        <span style={{ color: lastSession.otherMachine ? '#ff9f0a' : 'var(--primary)', fontWeight: 600, marginRight: '4px' }}>
+                            Letztes Mal{lastSession.machine && lastSession.machine !== 'Free Weights' ? ` (${machineLabel(lastSession.machine)}${lastSession.otherMachine ? ', anderes Gerät' : ''})` : (lastSession.otherMachine ? ' (anderes Gerät)' : '')}:
+                        </span>
                         {lastSession.sets.map(s => `${s.weight}kg×${s.reps}`).join(' | ')}
                     </div>
                     <button

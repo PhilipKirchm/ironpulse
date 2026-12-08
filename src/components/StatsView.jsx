@@ -5,10 +5,12 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'rec
 import { Trophy, Target, TrendingUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { TrainingLoad } from './TrainingLoad';
+import { machineLabel } from '../data/exercises';
 
 export const StatsView = () => {
-    const { data, setGoal, getAllExercises } = useData();
+    const { data, setGoal, getAllExercises, bestsByExercise } = useData();
     const [selectedExercise, setSelectedExercise] = useState('bench_press');
+    const [selectedMachine, setSelectedMachine] = useState(null);
     const [isEditingGoals, setIsEditingGoals] = useState(false);
     const [tempGoals, setTempGoals] = useState({ current: '', target: '' });
 
@@ -26,12 +28,30 @@ export const StatsView = () => {
         setIsEditingGoals(false);
     };
 
+    // Geraete, auf denen diese Uebung trainiert wurde (zuletzt benutztes zuerst)
+    const machinesForExercise = (() => {
+        const seen = [];
+        [...(data.logs || [])].sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(l => (l.exercises || []).forEach(e => {
+            if (e.id === selectedExercise && e.sets && e.sets.length) {
+                const m = e.machine || 'Free Weights';
+                if (!seen.includes(m)) seen.push(m);
+            }
+        }));
+        return seen;
+    })();
+    const activeMachine = selectedMachine && (selectedMachine === 'all' || machinesForExercise.includes(selectedMachine))
+        ? selectedMachine
+        : (machinesForExercise[0] || 'all');
+    const exerciseBests = bestsByExercise ? bestsByExercise[selectedExercise] : null;
+
     // Prepare chart data for selected exercise
     const chartData = (data.logs || [])
         .map(log => {
             if (!log.exercises) return null;
             const exLog = log.exercises.find(e => e.id === selectedExercise);
             if (!exLog || !exLog.sets) return null;
+            const logMachine = exLog.machine || 'Free Weights';
+            if (activeMachine !== 'all' && logMachine !== activeMachine) return null;
             
             let best1RM = 0;
             let bestWeight = 0;
@@ -64,6 +84,7 @@ export const StatsView = () => {
                 weight: Math.round(best1RM),
                 actualWeight: bestWeight,
                 actualReps: bestReps,
+                machine: logMachine,
                 timestamp: new Date(log.date).getTime()
             };
         })
@@ -153,7 +174,7 @@ export const StatsView = () => {
                     </h3>
                     <select
                         value={selectedExercise}
-                        onChange={e => setSelectedExercise(e.target.value)}
+                        onChange={e => { setSelectedExercise(e.target.value); setSelectedMachine(null); }}
                         className="input-field"
                         style={{ width: 'auto', maxWidth: '150px', padding: '8px', fontSize: '0.9rem', textOverflow: 'ellipsis' }}
                     >
@@ -167,6 +188,26 @@ export const StatsView = () => {
                     </select>
                 </div>
 
+                {machinesForExercise.length > 0 && (
+                    <div style={{ marginBottom: '16px' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                            {machinesForExercise.map(m => (
+                                <button key={m} onClick={() => setSelectedMachine(m)} style={machineChip(activeMachine === m)}>
+                                    {machineLabel(m)}{exerciseBests?.byMachine?.[m] ? ` · ${exerciseBests.byMachine[m]} kg` : ''}
+                                </button>
+                            ))}
+                            {machinesForExercise.length > 1 && (
+                                <button onClick={() => setSelectedMachine('all')} style={machineChip(activeMachine === 'all')}>Alle Geräte</button>
+                            )}
+                        </div>
+                        {machinesForExercise.length > 1 && (
+                            <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '8px' }}>
+                                Gewichte verschiedener Geräte sind nicht direkt vergleichbar (andere Hebel und Kurven). Das Diagramm zeigt deshalb standardmäßig ein Gerät.
+                            </div>
+                        )}
+                    </div>
+                )}
+
                 <div style={{ height: '300px', width: '100%', position: 'relative' }}>
                     {chartData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
@@ -179,7 +220,7 @@ export const StatsView = () => {
                                             const data = payload[0].payload;
                                             return (
                                                 <div style={{ background: 'var(--bg-card)', padding: '12px', borderRadius: '12px', boxShadow: '0 8px 16px rgba(0,0,0,0.4)', border: '1px solid var(--border)' }}>
-                                                    <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginBottom: '4px' }}>{label}</div>
+                                                    <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginBottom: '4px' }}>{label}{data.machine && data.machine !== 'Free Weights' ? ` · ${machineLabel(data.machine)}` : ''}</div>
                                                     <div style={{ color: 'var(--primary)', fontWeight: 'bold', fontSize: '1.1rem' }}>{data.weight} kg <span style={{fontSize: '0.7rem', color: 'var(--text-tertiary)'}}>(geschätztes 1RM)</span></div>
                                                     <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '4px' }}>Bester Satz: {data.actualWeight}kg × {data.actualReps}</div>
                                                 </div>
@@ -207,3 +248,8 @@ export const StatsView = () => {
         </motion.div>
     );
 };
+
+const machineChip = (active) => ({
+    padding: '6px 12px', borderRadius: '16px', border: 'none', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600,
+    background: active ? 'var(--primary)' : 'var(--bg-card-highlight)', color: active ? '#fff' : 'var(--text-secondary)'
+});
