@@ -6,10 +6,50 @@ import { FinishSheet } from './FinishSheet';
 import { dateKey, readinessAdvice, wellnessScore, suggestNext } from '../lib/progression';
 import { ExerciseCard } from './ExerciseCard';
 import { useData } from '../hooks/useData';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, Edit2, Check, Search, X, Plus, Save, Moon } from 'lucide-react';
+import { motion, AnimatePresence, Reorder, useDragControls } from 'framer-motion';
+import { ChevronLeft, Edit2, Check, Search, X, Plus, Save, Moon, GripVertical, ChevronUp, ChevronDown, Repeat, Trash2 } from 'lucide-react';
 import { MUSCLE_GROUPS, muscleLabel, typeLabel, machineLabel } from '../data/exercises';
 import confetti from 'canvas-confetti';
+
+// Kompakte Zeile zum Sortieren: Griff ziehen = Reihenfolge aendern
+const iconBtn = (disabled) => ({
+    background: 'var(--bg-card-highlight)', border: 'none', borderRadius: '8px', width: '32px', height: '32px',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: disabled ? 'default' : 'pointer',
+    color: disabled ? 'var(--text-tertiary)' : 'var(--text-main)', opacity: disabled ? 0.4 : 1, flexShrink: 0, padding: 0
+});
+
+const EditRow = ({ exercise, index, count, onMove, onSwap, onRemove, onDragEnd }) => {
+    const controls = useDragControls();
+    return (
+        <Reorder.Item
+            value={exercise}
+            as="div"
+            dragListener={false}
+            dragControls={controls}
+            onDragEnd={onDragEnd}
+            whileDrag={{ scale: 1.02, boxShadow: '0 10px 28px rgba(0,0,0,0.55)', zIndex: 5 }}
+            style={{ position: 'relative', listStyle: 'none' }}
+        >
+            <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 10px' }}>
+                <div
+                    onPointerDown={(e) => controls.start(e)}
+                    aria-label="Zum Verschieben ziehen"
+                    style={{ touchAction: 'none', cursor: 'grab', padding: '6px 2px', display: 'flex', color: 'var(--text-tertiary)', flexShrink: 0 }}
+                >
+                    <GripVertical size={24} />
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 600, fontSize: '0.95rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{index + 1}. {exercise.name}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{muscleLabel(exercise.muscle)}</div>
+                </div>
+                <button type="button" aria-label="Nach oben" onClick={() => onMove(-1)} disabled={index === 0} style={iconBtn(index === 0)}><ChevronUp size={18} /></button>
+                <button type="button" aria-label="Nach unten" onClick={() => onMove(1)} disabled={index === count - 1} style={iconBtn(index === count - 1)}><ChevronDown size={18} /></button>
+                <button type="button" aria-label="Übung tauschen" onClick={onSwap} style={iconBtn(false)}><Repeat size={16} /></button>
+                <button type="button" aria-label="Übung entfernen" onClick={onRemove} style={{ ...iconBtn(false), background: 'rgba(255, 69, 58, 0.12)', color: 'var(--danger)' }}><Trash2 size={16} /></button>
+            </div>
+        </Reorder.Item>
+    );
+};
 
 export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
     const { getExercisesForDay, customizeDay, saveWorkout, updateLog, data, addCustomExercise, getAllExercises, saveWorkoutDraft, clearWorkoutDraft, setMachineSelection, getMachineSelection, getLastLoggedSession, isDeloadWeek, bestsByExercise } = useData();
@@ -28,6 +68,8 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
     });
     const [restEndAt, setRestEndAt] = useState(null);
     const draftRef = useRef(null);
+    const exercisesRef = useRef([]);
+    exercisesRef.current = exercises;
 
     const handleSetCompleted = () => {
         if (editLog) return; // beim Bearbeiten alter Eintraege kein Timer
@@ -219,6 +261,20 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
         setExercises(prev => prev.filter(e => e.id !== exId));
     };
 
+    // Reihenfolge der Uebungen aendern (Drag-and-drop oder Pfeile) und fuer das naechste Mal merken
+    const handleReorder = (newOrder) => setExercises(newOrder);
+    const commitOrder = () => {
+        if (!editLog) customizeDay(planId, dayId, exercisesRef.current.map(e => e.id));
+    };
+    const moveExercise = (index, dir) => {
+        const target = index + dir;
+        if (target < 0 || target >= exercises.length) return;
+        const next = [...exercises];
+        [next[index], next[target]] = [next[target], next[index]];
+        setExercises(next);
+        if (!editLog) customizeDay(planId, dayId, next.map(e => e.id));
+    };
+
     const handleSwap = (exId) => {
         setSwappingId(exId);
         setSearchQuery('');
@@ -264,6 +320,7 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
             // Swap
             const idx = exercises.findIndex(e => e.id === swappingId);
             if (idx === -1) return;
+            if (exercises.some(e => e.id === newId && e.id !== swappingId)) { setSwappingId(null); return; } // Anti-Duplikat
 
             const newExercises = [...exercises];
             newExercises[idx] = newEx;
@@ -362,7 +419,27 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
             )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {exercises.map((ex, i) => (
+                {isEditing ? (
+                    <>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                            Ziehe die Übungen am Griff in die gewünschte Reihenfolge oder nutze die Pfeile.
+                        </div>
+                        <Reorder.Group axis="y" values={exercises} onReorder={handleReorder} as="div" style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: 0, margin: 0 }}>
+                            {exercises.map((ex, i) => (
+                                <EditRow
+                                    key={ex.id}
+                                    exercise={ex}
+                                    index={i}
+                                    count={exercises.length}
+                                    onMove={(d) => moveExercise(i, d)}
+                                    onSwap={() => handleSwap(ex.id)}
+                                    onRemove={() => handleRemove(ex.id)}
+                                    onDragEnd={commitOrder}
+                                />
+                            ))}
+                        </Reorder.Group>
+                    </>
+                ) : exercises.map((ex, i) => (
                     <ExerciseCard
                         key={`${ex.id}-${i}`}
                         exercise={ex}

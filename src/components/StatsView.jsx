@@ -6,25 +6,37 @@ import { Trophy, Target, TrendingUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { TrainingLoad } from './TrainingLoad';
 import { machineLabel } from '../data/exercises';
+import { CaloriePlan } from './CaloriePlan';
+import { NEAT_OPTIONS, RATE_OPTIONS } from '../lib/nutrition';
 
 export const StatsView = () => {
     const { data, setGoal, getAllExercises, bestsByExercise } = useData();
     const [selectedExercise, setSelectedExercise] = useState('bench_press');
     const [selectedMachine, setSelectedMachine] = useState(null);
     const [isEditingGoals, setIsEditingGoals] = useState(false);
-    const [tempGoals, setTempGoals] = useState({ current: '', target: '' });
+    const [tempGoals, setTempGoals] = useState({ current: '', target: '', height: '', age: '', sex: 'male', neat: 'light', rate: 'normal' });
 
     // Init temp goals on load (or when data changes)
     useEffect(() => {
         setTempGoals({
             current: data.goals.currentBodyweight || '',
-            target: data.goals.targetBodyweight || ''
+            target: data.goals.targetBodyweight || '',
+            height: data.goals.heightCm || '',
+            age: data.goals.age || '',
+            sex: data.goals.sex || 'male',
+            neat: data.goals.neat || 'light',
+            rate: data.goals.rate || 'normal'
         });
     }, [data.goals]);
 
     const handleSaveGoals = () => {
         setGoal('currentBodyweight', tempGoals.current);
         setGoal('targetBodyweight', tempGoals.target);
+        setGoal('heightCm', tempGoals.height);
+        setGoal('age', tempGoals.age);
+        setGoal('sex', tempGoals.sex);
+        setGoal('neat', tempGoals.neat);
+        setGoal('rate', tempGoals.rate);
         setIsEditingGoals(false);
     };
 
@@ -164,6 +176,35 @@ export const StatsView = () => {
                         )}
                     </div>
                 </div>
+
+                {isEditingGoals && (
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '12px' }}>
+                        <label style={goalLabel}>Größe (cm)
+                            <input className="input-field" type="number" inputMode="decimal" value={tempGoals.height} onChange={e => setTempGoals(prev => ({ ...prev, height: e.target.value }))} style={{ padding: '8px' }} />
+                        </label>
+                        <label style={goalLabel}>Alter (Jahre)
+                            <input className="input-field" type="number" inputMode="numeric" value={tempGoals.age} onChange={e => setTempGoals(prev => ({ ...prev, age: e.target.value }))} style={{ padding: '8px' }} />
+                        </label>
+                        <label style={{ ...goalLabel, gridColumn: 'span 2' }}>Geschlecht
+                            <select className="input-field" value={tempGoals.sex} onChange={e => setTempGoals(prev => ({ ...prev, sex: e.target.value }))} style={{ padding: '8px' }}>
+                                <option value="male">Männlich</option>
+                                <option value="female">Weiblich</option>
+                            </select>
+                        </label>
+                        <label style={{ ...goalLabel, gridColumn: 'span 2' }}>Alltag (ohne Training)
+                            <select className="input-field" value={tempGoals.neat} onChange={e => setTempGoals(prev => ({ ...prev, neat: e.target.value }))} style={{ padding: '8px' }}>
+                                {NEAT_OPTIONS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+                            </select>
+                        </label>
+                        <label style={{ ...goalLabel, gridColumn: 'span 2' }}>Tempo bis zum Ziel
+                            <select className="input-field" value={tempGoals.rate} onChange={e => setTempGoals(prev => ({ ...prev, rate: e.target.value }))} style={{ padding: '8px' }}>
+                                {RATE_OPTIONS.map(o => <option key={o.id} value={o.id}>{o.label} (ca. {o.kgPerWeek.toLocaleString('de-AT')} kg pro Woche)</option>)}
+                            </select>
+                        </label>
+                    </div>
+                )}
+
+                <CaloriePlan />
             </div>
 
             {/* Chart Section */}
@@ -253,3 +294,5 @@ const machineChip = (active) => ({
     padding: '6px 12px', borderRadius: '16px', border: 'none', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600,
     background: active ? 'var(--primary)' : 'var(--bg-card-highlight)', color: active ? '#fff' : 'var(--text-secondary)'
 });
+
+const goalLabel = { display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.8rem', color: 'var(--text-secondary)' };

@@ -7,6 +7,7 @@ import { isRestDayName, dayLabel } from '../data/plans';
 import { DayPicker } from './DayPicker';
 import { machineLabel } from '../data/exercises';
 import { logDurationMin, logLoadAU } from '../lib/progression';
+import { sessionKcal } from '../lib/nutrition';
 import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, format, isSameMonth, isSameDay, addMonths, subMonths, parseISO } from 'date-fns';
 
 export const CalendarView = ({ onEditWorkout }) => {
@@ -186,6 +187,11 @@ export const CalendarView = ({ onEditWorkout }) => {
                                 {logDurationMin(selectedLog) && <span style={chip}>⏱ {Math.round(logDurationMin(selectedLog))} min</span>}
                                 {selectedLog.rpe > 0 && <span style={chip}>RPE {selectedLog.rpe}</span>}
                                 {logLoadAU(selectedLog) && <span style={chip}>{Math.round(logLoadAU(selectedLog))} AU</span>}
+                                {(() => {
+                                    const kg = parseFloat(String(data.goals?.currentBodyweight || '').replace(',', '.'));
+                                    const k = sessionKcal({ rpe: selectedLog.rpe, durationMin: (selectedLog.durationSec || 0) / 60, kg });
+                                    return k > 0 ? <span style={chip}>≈ {k} kcal</span> : null;
+                                })()}
                             </div>
                         )}
                         <div style={{ display: 'grid', gap: '12px' }}>
