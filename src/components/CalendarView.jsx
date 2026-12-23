@@ -208,7 +208,7 @@ export const CalendarView = ({ onEditWorkout }) => {
                                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                                             {ex.sets.map((set, sIdx) => (
                                                 <div key={sIdx} style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', background: 'var(--bg-main)', padding: '4px 8px', borderRadius: '6px' }}>
-                                                    {set.weight}kg × {set.reps}
+                                                    {set.type === 'warmup' ? 'W ' : set.type === 'drop' ? 'D ' : set.type === 'failure' ? 'F ' : ''}{set.weight}kg × {set.reps}
                                                 </div>
                                             ))}
                                         </div>

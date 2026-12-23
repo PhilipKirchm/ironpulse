@@ -33,7 +33,7 @@ export const dateKey = (d) => {
 // ---------- Einzelne Logs ----------
 export const logVolume = (log) =>
     (log.exercises || []).reduce((sum, ex) =>
-        sum + (ex.sets || []).reduce((s, set) => s + toNum(set.weight) * toNum(set.reps), 0), 0);
+        sum + (ex.sets || []).reduce((s, set) => s + (set.type === 'warmup' ? 0 : toNum(set.weight) * toNum(set.reps)), 0), 0);
 
 export const logDurationMin = (log) => (log.durationSec > 0 ? log.durationSec / 60 : null);
 
@@ -170,12 +170,19 @@ export function wellnessAverage(wellness, now = new Date(), days = 7) {
     return scores.length >= 2 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
 }
 
+// ---------- Satztypen ----------
+export const SET_TYPES = ['normal', 'warmup', 'drop', 'failure'];
+export const SET_TYPE_LABEL = { normal: 'Normal', warmup: 'Aufwärmen', drop: 'Dropsatz', failure: 'Bis Versagen' };
+// Arbeitssaetze: alles ausser Aufwaermen und Dropsaetzen (die zaehlen nicht fuer die Progression)
+export const isMainSet = (s) => !s.type || s.type === 'normal' || s.type === 'failure';
+
 // ---------- Vorschlag pro Uebung (Doppelte Progression, 8-12 Wdh.) ----------
 const roundTo = (v, step) => Math.round(v / step) * step;
 export const fmtKg = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
 
 export function suggestNext(lastSets, { factor = 1, deload = false, lastRpe = null, repMin = 8, repMax = 12 } = {}) {
     const sets = (lastSets || [])
+        .filter(isMainSet)
         .map((s) => ({ w: toNum(s.weight), r: toNum(s.reps) }))
         .filter((s) => s.r > 0);
     if (sets.length === 0) return null;
@@ -188,6 +195,7 @@ export function suggestNext(lastSets, { factor = 1, deload = false, lastRpe = nu
     let weight = topW, reps = minReps, kind = 'reps';
     if (deload) {
         kind = 'deload';
+        if (topW > 0) weight = roundTo(topW * 0.9, 1.25); // Deload: ca. 10 % leichter
     } else if (lastRpe != null && lastRpe >= 9.5) {
         kind = 'hold';
     } else if (minReps >= repMax) {
@@ -200,4 +208,84 @@ export function suggestNext(lastSets, { factor = 1, deload = false, lastRpe = nu
     const base = weight > 0 ? `${fmtKg(weight)} kg × ${reps}` : `${reps} Wdh.`;
     const label = { weight: 'Gewicht steigern', reps: '+1 Wdh.', hold: 'halten', deload: 'Deload' }[kind];
     return { weight, reps, kind, setCount, text: base, label };
+}
+
+// ---------- Zielintensitaet je Zykluswoche (RPE/RIR-basierte Wellenfuehrung) ----------
+export function phaseInfo(week, isDeload) {
+    if (isDeload) return { title: 'Deload', rpe: '≤ 6', note: 'Weniger Sätze, etwas leichter, locker bleiben.' };
+    if (week === 1) return { title: 'Aufbau: Einstieg', rpe: '7', note: 'Noch ca. 3 Wiederholungen in Reserve.' };
+    if (week === 2) return { title: 'Aufbau', rpe: '7–8', note: 'Noch ca. 2 bis 3 Wiederholungen in Reserve.' };
+    return { title: 'Aufbau: Höhepunkt', rpe: '8–9', note: 'Noch ca. 1 bis 2 Wiederholungen in Reserve.' };
+}
+
+// ---------- Plan fuer eine Uebung: Saetze, Wiederholungen, Gewicht, optional Aufwaerm- und Dropsaetze ----------
+export function planExercise(lastSets, { deload = false, factor = 1, week = 1, lastRpe = null, isCompound = false, firstCompound = false, addDrop = false, newMachine = false } = {}) {
+    const main = (lastSets || []).filter(isMainSet);
+    const sug = newMachine ? null : suggestNext(main, { deload, lastRpe });
+    const lastCount = main.length || 3;
+
+    let count = lastCount;
+    if (deload) count = Math.max(2, Math.round(lastCount * 0.6));
+    else if (factor < 1) count = Math.max(1, Math.round(lastCount * factor));
+    else if (week === 3 && isCompound && (lastRpe == null || lastRpe <= 7) && count < 5) count += 1;
+    count = clamp(count, 1, 6);
+
+    if (!sug) {
+        const n = Math.max(2, Math.min(count, 3));
+        return {
+            sets: Array.from({ length: n }, () => ({ weight: '', reps: '', type: 'normal' })),
+            text: newMachine ? 'Gewicht am neuen Gerät herantasten' : `${n} Sätze – Gewicht herantasten`,
+            label: newMachine ? 'Einstieg bei RPE 7' : 'noch keine Daten',
+            kind: newMachine ? 'newMachine' : 'new', mainCount: n, hasDrop: false, hasWarmup: false, weight: 0, reps: 0
+        };
+    }
+
+    const sets = Array.from({ length: count }, () => ({ weight: sug.weight > 0 ? String(sug.weight) : '', reps: String(sug.reps), type: 'normal' }));
+    let hasDrop = false, hasWarmup = false, dropW = 0;
+    if (addDrop && !deload && factor === 1 && sug.weight > 0) {
+        dropW = roundTo(sug.weight * 0.8, 1.25);
+        sets.push({ weight: String(dropW), reps: '', type: 'drop' });
+        hasDrop = true;
+    }
+    if (firstCompound && sug.weight >= 40) {
+        sets.unshift(
+            { weight: String(roundTo(sug.weight * 0.5, 1.25)), reps: '8', type: 'warmup' },
+            { weight: String(roundTo(sug.weight * 0.75, 1.25)), reps: '4', type: 'warmup' }
+        );
+        hasWarmup = true;
+    }
+
+    let text = `${count} × ${sug.reps}${sug.weight > 0 ? ` @ ${fmtKg(sug.weight)} kg` : ''}`;
+    if (hasDrop) text += ` + Dropsatz ${fmtKg(dropW)} kg`;
+    if (hasWarmup) text += ' · mit Aufwärmen';
+    return { sets, text, label: sug.label, kind: sug.kind, mainCount: count, hasDrop, hasWarmup, weight: sug.weight, reps: sug.reps };
+}
+
+// ---------- Plan fuer die ganze Einheit ----------
+export function buildSessionPlan({ exercises, getLast, machineOf, cycle, factor = 1, restSec = 90, linkedIds = [] }) {
+    const lastIso = exercises.reduce((acc, ex, i) => (ex.type === 'Isolation' ? i : acc), -1);
+    const firstComp = exercises.findIndex((ex) => ex.type === 'Compound');
+    const items = {};
+    let totalSets = 0;
+    let minutes = 0;
+
+    exercises.forEach((ex, i) => {
+        const last = getLast(ex.id, machineOf ? machineOf(ex.id) : null);
+        const plan = planExercise(last ? last.sets : null, {
+            deload: cycle.isDeload, factor, week: cycle.week, lastRpe: last ? last.rpe : null,
+            isCompound: ex.type === 'Compound', firstCompound: i === firstComp,
+            addDrop: i === lastIso && lastIso !== -1 && !cycle.isDeload && cycle.week >= 2,
+            newMachine: Boolean(last && last.otherMachine)
+        });
+        items[ex.id] = plan;
+        const linked = linkedIds.includes(ex.id);
+        plan.sets.forEach((s) => {
+            if (s.type !== 'warmup') totalSets += 1;
+            const work = 0.75;
+            const rest = linked ? 0 : s.type === 'warmup' ? 0.5 : s.type === 'drop' ? 0.25 : restSec / 60;
+            minutes += work + rest;
+        });
+    });
+
+    return { items, totalSets, estMinutes: Math.round(minutes / 5) * 5 || 5, phase: phaseInfo(cycle.week, cycle.isDeload) };
 }

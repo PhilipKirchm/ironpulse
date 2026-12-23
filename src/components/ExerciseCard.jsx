@@ -3,11 +3,37 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Repeat, Trash2, Trophy, MoreHorizontal, Plus, X, RotateCcw, Target } from 'lucide-react';
 import { useState } from 'react';
 import { MACHINE_MANUFACTURERS, muscleLabel, machineLabel } from '../data/exercises';
+import { isMainSet, SET_TYPES, SET_TYPE_LABEL } from '../lib/progression';
 
-export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onSwap, onRemove, pr, lastSession, note, onUpdateNote, machineSelection, onMachineChange, onSetCompleted, target }) => {
+const TYPE_STYLE = {
+    normal: { background: 'transparent', color: 'var(--text-tertiary)' },
+    warmup: { background: 'rgba(142, 142, 147, 0.25)', color: '#8e8e93' },
+    drop: { background: 'rgba(255, 159, 10, 0.2)', color: '#ff9f0a' },
+    failure: { background: 'rgba(255, 69, 58, 0.2)', color: 'var(--danger)' }
+};
+
+export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onSwap, onRemove, pr, lastSession, note, onUpdateNote, machineSelection, onMachineChange, onSetCompleted, target, supersetBadge, supersetNextName }) => {
     const addSet = () => {
         onUpdateSets(exercise.id, [...sets, { weight: '', reps: '', done: false }]);
     };
+
+    // Dropsatz: sofort im Anschluss, ca. 20 % leichter
+    const addDropSet = () => {
+        const prev = [...sets].reverse().find(s => s.weight !== '' && s.weight !== undefined);
+        const w = parseFloat(String(prev?.weight ?? '').replace(',', '.'));
+        const dropW = w > 0 ? String(Math.round((w * 0.8) / 1.25) * 1.25) : '';
+        onUpdateSets(exercise.id, [...sets, { weight: dropW, reps: '', done: false, type: 'drop' }]);
+    };
+
+    // Satztyp durchschalten: Normal, Aufwaermen, Dropsatz, Bis Versagen
+    const cycleSetType = (index) => {
+        const cur = sets[index]?.type || 'normal';
+        const next = SET_TYPES[(SET_TYPES.indexOf(cur) + 1) % SET_TYPES.length];
+        onUpdateSets(exercise.id, sets.map((s, i) => i === index ? { ...s, type: next } : s));
+    };
+
+    // Laufende Nummer nur fuer Arbeitssaetze
+    const mainNumber = (idx) => sets.slice(0, idx + 1).filter(isMainSet).length;
 
     const updateSet = (index, field, value) => {
         const newSets = sets.map((s, i) => i === index ? { ...s, [field]: value } : s);
@@ -18,7 +44,7 @@ export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onS
         const willBeDone = !sets[index]?.done;
         const newSets = sets.map((s, i) => i === index ? { ...s, done: !s.done } : s);
         onUpdateSets(exercise.id, newSets);
-        if (willBeDone && onSetCompleted) onSetCompleted(exercise.id);
+        if (willBeDone && onSetCompleted) onSetCompleted(exercise.id, { nextIsDrop: sets[index + 1]?.type === 'drop' });
     }
 
     const removeSet = (index) => {
@@ -31,7 +57,8 @@ export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onS
             const newSets = lastSession.sets.map(s => ({
                 weight: String(s.weight),
                 reps: String(s.reps),
-                done: false
+                done: false,
+                type: s.type || 'normal'
             }));
             onUpdateSets(exercise.id, newSets);
             if (lastSession.machine && onMachineChange && !lastSession.otherMachine) {
@@ -50,6 +77,12 @@ export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onS
                 <div>
                     <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>{exercise.name}</h3>
                     <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{muscleLabel(exercise.muscle)}</span>
+                    {supersetBadge && (
+                        <span style={{ marginLeft: '8px', fontSize: '0.7rem', fontWeight: 700, color: '#bf5af2', background: 'rgba(191, 90, 242, 0.15)', padding: '2px 8px', borderRadius: '8px' }}>{supersetBadge}</span>
+                    )}
+                    {supersetNextName && (
+                        <div style={{ fontSize: '0.75rem', color: '#bf5af2', marginTop: '4px' }}>Danach direkt weiter mit: {supersetNextName}</div>
+                    )}
                 </div>
                 {pr > 0 && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(255, 215, 0, 0.12)', color: '#FFD700', fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', fontWeight: '700', border: '1px solid rgba(255, 215, 0, 0.3)' }}>
@@ -135,9 +168,14 @@ export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onS
                                 exit={{ opacity: 0, height: 0, marginBottom: 0 }}
                                 style={{ display: 'grid', gridTemplateColumns: '30px 1fr 1fr 40px 30px', gap: '8px', marginBottom: '8px', alignItems: 'center', overflow: 'hidden' }}
                             >
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-tertiary)', fontWeight: '600' }}>
-                                    {i + 1}
-                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => cycleSetType(i)}
+                                    aria-label={`Satztyp ändern (aktuell: ${SET_TYPE_LABEL[set.type || 'normal']})`}
+                                    style={{ ...TYPE_STYLE[set.type || 'normal'], border: 'none', borderRadius: '8px', height: '30px', width: '30px', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                                >
+                                    {set.type === 'warmup' ? 'W' : set.type === 'drop' ? 'D' : set.type === 'failure' ? 'F' : mainNumber(i)}
+                                </button>
                                 <input
                                     type="number"
                                     className="input-field"
@@ -180,12 +218,23 @@ export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onS
                             </motion.div>
                         ))}
                     </AnimatePresence>
-                    <button
-                        onClick={addSet}
-                        style={{ width: '100%', padding: '10px', background: 'transparent', color: 'var(--primary)', fontWeight: '600', border: 'none', cursor: 'pointer', marginTop: '4px', fontSize: '0.9rem', display: 'flex', alignItems: 'center', justifyItems: 'center', justifyContent: 'center', gap: '6px' }}
-                    >
-                        <Plus size={16} /> Satz hinzufügen
-                    </button>
+                    <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                        <button
+                            onClick={addSet}
+                            style={{ flex: 1, padding: '10px', background: 'transparent', color: 'var(--primary)', fontWeight: '600', border: 'none', cursor: 'pointer', fontSize: '0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                        >
+                            <Plus size={16} /> Satz
+                        </button>
+                        <button
+                            onClick={addDropSet}
+                            style={{ flex: 1, padding: '10px', background: 'transparent', color: '#ff9f0a', fontWeight: '600', border: 'none', cursor: 'pointer', fontSize: '0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                        >
+                            <Plus size={16} /> Dropsatz
+                        </button>
+                    </div>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-tertiary)', textAlign: 'center', marginTop: '2px' }}>
+                        Tippe auf die Nummer: W = Aufwärmen, D = Dropsatz, F = bis Versagen
+                    </div>
 
                     <div style={{ marginTop: '12px', borderTop: '1px solid var(--border)', paddingTop: '12px' }}>
                         <textarea

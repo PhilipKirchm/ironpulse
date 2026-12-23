@@ -44,7 +44,8 @@ const INITIAL_DATA = {
     scheduleOverrides: {}, // { 'YYYY-MM-DD': { planId, dayId } } – anderes Training an einem bestimmten Datum
     wellness: {}, // { 'YYYY-MM-DD': { sleep, energy, soreness, stress } } (1-5, 5 = gut)
     settings: { weeklyProgression: 12 }, // woechentliche Steigerung in Prozent
-    cycleStart: null // Beginn des 4-Wochen-Zyklus (ISO), sonst startDate
+    cycleStart: null, // Beginn des 4-Wochen-Zyklus (ISO), sonst startDate
+    supersets: {} // { 'planId|dayId': [uebungIds, die mit der naechsten Uebung als Superset verbunden sind] }
     // Note: We merge DEFAULT_EXERCISES + customExercises in memory
 };
 
@@ -285,7 +286,7 @@ function useDataProvider() {
                 if (!ex || !ex.sets || ex.sets.length === 0) continue;
                 const exMachine = ex.machine || 'Free Weights';
                 if (onlyMachine && exMachine !== onlyMachine) continue;
-                const validSets = ex.sets.filter(s => s.weight !== '' && s.weight !== undefined && s.weight !== null);
+                const validSets = ex.sets.filter(s => s.weight !== '' && s.weight !== undefined && s.weight !== null && s.type !== 'warmup');
                 if (validSets.length > 0) {
                     return {
                         date: log.date,
@@ -395,6 +396,11 @@ function useDataProvider() {
 
     const updateSettings = (patch) => {
         setData(prev => ({ ...prev, settings: { ...(prev.settings || {}), ...patch } }));
+    };
+
+    const getSupersetLinks = (planId, dayId) => (data.supersets || {})[`${planId}|${dayId}`] || [];
+    const setSupersetLinks = (planId, dayId, ids) => {
+        setData(prev => ({ ...prev, supersets: { ...(prev.supersets || {}), [`${planId}|${dayId}`]: ids } }));
     };
 
     const restartCycle = () => {
@@ -695,6 +701,8 @@ function useDataProvider() {
         saveWellness,
         updateSettings,
         restartCycle,
+        getSupersetLinks,
+        setSupersetLinks,
         getTodayLog,
         hasCompletedWorkoutToday,
         getNextTrainingDay,

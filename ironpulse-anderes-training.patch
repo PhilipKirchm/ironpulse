@@ -1,0 +1,204 @@
+diff --git a/src/components/DayPicker.jsx b/src/components/DayPicker.jsx
+index 543cc04..c184522 100644
+--- a/src/components/DayPicker.jsx
++++ b/src/components/DayPicker.jsx
+@@ -1,9 +1,9 @@
+ import { motion } from 'framer-motion';
+-import { format } from 'date-fns';
++import { format, isSameDay, subDays } from 'date-fns';
+ import { de } from 'date-fns/locale';
+ import { X, Check, RotateCcw } from 'lucide-react';
+ import { useData } from '../hooks/useData';
+-import { dayLabel } from '../data/plans';
++import { dayLabel, isRestDayName, ADHOC_TYPES } from '../data/plans';
+ import { dateKey } from '../lib/progression';
+ 
+ const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+@@ -13,7 +13,7 @@ const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  * Aendert nur diesen Tag (scheduleOverrides), nicht den Plan.
+  */
+ export const DayPicker = ({ date, onClose }) => {
+-    const { getPlan, getWorkoutForDate, setDayForDate, data } = useData();
++    const { getPlan, getWorkoutForDate, setDayForDate, setAdhocDayForDate, data } = useData();
+     const plan = getPlan();
+     if (!plan) return null;
+ 
+@@ -21,6 +21,19 @@ export const DayPicker = ({ date, onClose }) => {
+     const hasOverride = Boolean((data.scheduleOverrides || {})[dateKey(date)]);
+     const planned = plan.days.length === 7 ? plan.days[(date.getDay() + 6) % 7] : null;
+ 
++    // Verpasste Trainings der letzten 7 Tage (geplant, aber kein Eintrag) zum Nachholen
++    const today = new Date();
++    today.setHours(0, 0, 0, 0);
++    const missed = [];
++    if (date >= today) {
++        for (let i = 1; i <= 7; i++) {
++            const d = subDays(today, i);
++            const planned = getWorkoutForDate(d);
++            const done = (data.logs || []).some(l => { try { return isSameDay(new Date(l.date), d); } catch { return false; } });
++            if (planned && !isRestDayName(planned.name) && !done) missed.push({ date: d, day: planned });
++        }
++    }
++
+     const choose = (day) => {
+         // Entspricht die Wahl dem Plan, den Override entfernen
+         setDayForDate(date, planned && planned.id === day.id ? null : day.id);
+@@ -51,6 +64,25 @@ export const DayPicker = ({ date, onClose }) => {
+                     {format(date, 'EEEE, d. MMMM', { locale: de })}. Nur dieser Tag ändert sich, dein Plan bleibt gleich.
+                 </div>
+ 
++                {missed.length > 0 && (
++                    <>
++                        <div style={sectionTitle}>Verpasst – nachholen</div>
++                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 18 }}>
++                            {missed.map(({ date: d, day }) => (
++                                <button
++                                    key={d.getTime()}
++                                    onClick={() => { setDayForDate(date, day.id); onClose(); }}
++                                    style={{ ...rowStyle(false), borderColor: 'rgba(255, 159, 10, 0.5)' }}
++                                >
++                                    <span>{dayLabel(day.name)}</span>
++                                    <span style={{ color: 'var(--text-tertiary)', fontWeight: 500, fontSize: '0.8rem' }}>{format(d, 'EEE, d.M.', { locale: de })}</span>
++                                </button>
++                            ))}
++                        </div>
++                    </>
++                )}
++
++                <div style={sectionTitle}>Aus deinem Plan</div>
+                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                     {plan.days.map((day, i) => {
+                         const active = current?.id === day.id;
+@@ -75,6 +107,19 @@ export const DayPicker = ({ date, onClose }) => {
+                     })}
+                 </div>
+ 
++                <div style={{ ...sectionTitle, marginTop: 18 }}>Anderes Training (nicht im Plan)</div>
++                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
++                    {ADHOC_TYPES.map((type) => {
++                        const active = current?.id === type.id;
++                        return (
++                            <button key={type.id} onClick={() => { setAdhocDayForDate(date, type.id); onClose(); }} style={rowStyle(active)}>
++                                <span>{type.label}</span>
++                                {active && <Check size={18} color="var(--primary)" />}
++                            </button>
++                        );
++                    })}
++                </div>
++
+                 {hasOverride && (
+                     <button
+                         onClick={() => { setDayForDate(date, null); onClose(); }}
+@@ -88,3 +133,11 @@ export const DayPicker = ({ date, onClose }) => {
+         </div>
+     );
+ };
++
++const sectionTitle = { fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '4px 0 8px' };
++const rowStyle = (active) => ({
++    display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, textAlign: 'left',
++    padding: '12px 14px', borderRadius: 12, cursor: 'pointer', fontSize: '0.95rem', fontWeight: 600,
++    background: active ? 'rgba(10,132,255,0.15)' : 'var(--bg-card-highlight)',
++    border: active ? '1px solid var(--primary)' : '1px solid var(--border)', color: 'var(--text-main)'
++});
+diff --git a/src/data/plans.js b/src/data/plans.js
+index 7d3a225..8270ec7 100644
+--- a/src/data/plans.js
++++ b/src/data/plans.js
+@@ -211,3 +211,15 @@ export const getSuggestedExercisesForDayName = (dayName) => {
+     return [];
+ };
+ 
++/** Trainingsarten, die man spontan an einem Tag waehlen kann (auch wenn sie nicht im Plan stehen) */
++export const ADHOC_TYPES = [
++    { id: 'adhoc_upper', name: 'Oberkörper', label: 'Oberkörper (Upper)', exercises: getSuggestedExercisesForDayName('Upper') },
++    { id: 'adhoc_lower', name: 'Unterkörper', label: 'Unterkörper (Lower)', exercises: getSuggestedExercisesForDayName('Lower') },
++    { id: 'adhoc_fullbody', name: 'Ganzkörper', label: 'Ganzkörper', exercises: ['squat', 'bench_press', 'barbell_row', 'ohp', 'rdl', 'lat_pulldown'] },
++    { id: 'adhoc_push', name: 'Push', label: 'Push (Brust, Schultern, Trizeps)', exercises: getSuggestedExercisesForDayName('Push') },
++    { id: 'adhoc_pull', name: 'Pull', label: 'Pull (Rücken, Bizeps)', exercises: getSuggestedExercisesForDayName('Pull') },
++    { id: 'adhoc_legs', name: 'Beine', label: 'Beine (Legs)', exercises: getSuggestedExercisesForDayName('Legs') },
++    { id: 'adhoc_chestback', name: 'Brust & Rücken', label: 'Brust & Rücken', exercises: getSuggestedExercisesForDayName('Chest & Back') },
++    { id: 'adhoc_shoulderarms', name: 'Schultern & Arme', label: 'Schultern & Arme', exercises: getSuggestedExercisesForDayName('Shoulders & Arms') },
++    { id: 'adhoc_custom', name: 'Eigenes Training', label: 'Eigenes Training (Übungen selbst wählen)', exercises: [] }
++];
+diff --git a/src/hooks/useData.js b/src/hooks/useData.js
+index b8671cd..7978651 100644
+--- a/src/hooks/useData.js
++++ b/src/hooks/useData.js
+@@ -2,7 +2,7 @@
+ import { useState, useEffect, useMemo, createContext, useContext, createElement } from 'react';
+ import { isSameDay, parseISO } from 'date-fns';
+ import { cycleInfo, dateKey } from '../lib/progression';
+-import { PLANS } from '../data/plans';
++import { PLANS, ADHOC_TYPES } from '../data/plans';
+ import { EXERCISES as DEFAULT_EXERCISES } from '../data/exercises';
+ 
+ const DataContext = createContext(null);
+@@ -45,7 +45,8 @@ const INITIAL_DATA = {
+     wellness: {}, // { 'YYYY-MM-DD': { sleep, energy, soreness, stress } } (1-5, 5 = gut)
+     settings: { weeklyProgression: 12 }, // woechentliche Steigerung in Prozent
+     cycleStart: null, // Beginn des 4-Wochen-Zyklus (ISO), sonst startDate
+-    supersets: {} // { 'planId|dayId': [uebungIds, die mit der naechsten Uebung als Superset verbunden sind] }
++    supersets: {}, // { 'planId|dayId': [uebungIds, die mit der naechsten Uebung als Superset verbunden sind] }
++    adhocDays: {} // spontan gewaehlte Trainingsarten: { 'adhoc_upper': { id, name, exercises } }
+     // Note: We merge DEFAULT_EXERCISES + customExercises in memory
+ };
+ 
+@@ -347,7 +348,7 @@ function useDataProvider() {
+         const d = date instanceof Date ? date : new Date(date);
+         const ov = (data.scheduleOverrides || {})[dateKey(d)];
+         if (ov && ov.planId === plan.id) {
+-            const forced = plan.days.find(x => x.id === ov.dayId);
++            const forced = plan.days.find(x => x.id === ov.dayId) || (data.adhocDays || {})[ov.dayId];
+             if (forced) return forced;
+         }
+         if (plan.id === 'ppl_ul_hybrid' || plan.days.length === 7) {
+@@ -372,7 +373,7 @@ function useDataProvider() {
+         const log = (data.logs || []).find(l => { try { return isSameDay(parseISO(l.date), d); } catch { return false; } });
+         if (log) {
+             const p = getAllPlans().find(x => x.id === log.planId) || getPlan();
+-            const day = p?.days?.find(x => x.id === log.dayId);
++            const day = p?.days?.find(x => x.id === log.dayId) || (data.adhocDays || {})[log.dayId] || ADHOC_TYPES.find(t => t.id === log.dayId);
+             return day || { id: log.dayId, name: String(log.dayId || '').replace(/_/g, ' ') };
+         }
+         return getWorkoutForDate(d);
+@@ -390,6 +391,19 @@ function useDataProvider() {
+         });
+     };
+ 
++    // Spontan ein Training waehlen, das nicht im Plan steht (z. B. Oberkörper statt Brust & Rücken)
++    const setAdhocDayForDate = (date, typeId) => {
++        const type = ADHOC_TYPES.find(t => t.id === typeId);
++        const plan = getPlan();
++        if (!type || !plan) return;
++        const key = dateKey(date instanceof Date ? date : new Date(date));
++        setData(prev => ({
++            ...prev,
++            adhocDays: { ...(prev.adhocDays || {}), [type.id]: (prev.adhocDays || {})[type.id] || { id: type.id, name: type.name, exercises: type.exercises } },
++            scheduleOverrides: { ...(prev.scheduleOverrides || {}), [key]: { planId: plan.id, dayId: type.id } }
++        }));
++    };
++
+     const saveWellness = (entry, date = new Date()) => {
+         setData(prev => ({ ...prev, wellness: { ...(prev.wellness || {}), [dateKey(date)]: entry } }));
+     };
+@@ -521,6 +535,11 @@ function useDataProvider() {
+             }).filter(Boolean);
+         }
+ 
++        if (String(dayId).startsWith('adhoc_')) {
++            const ad = (data.adhocDays || {})[dayId];
++            return ((ad && ad.exercises) || []).map(id => allExercises.find(e => e.id === id) || { id, name: id.replace(/_/g, ' '), muscle: 'Other', type: 'Custom' });
++        }
++
+         const day = plan.days.find(d => d.id === dayId) || plan.days[0];
+         if (!day || !day.exercises) return [];
+ 
+@@ -698,6 +717,7 @@ function useDataProvider() {
+         getCycleInfo,
+         getActualWorkoutForDate,
+         setDayForDate,
++        setAdhocDayForDate,
+         saveWellness,
+         updateSettings,
+         restartCycle,

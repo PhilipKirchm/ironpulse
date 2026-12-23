@@ -3,22 +3,42 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { RestTimer } from './RestTimer';
 import { ElapsedTime } from './ElapsedTime';
 import { FinishSheet } from './FinishSheet';
-import { dateKey, readinessAdvice, wellnessScore, suggestNext } from '../lib/progression';
+import { dateKey, readinessAdvice, wellnessScore, buildSessionPlan } from '../lib/progression';
 import { ExerciseCard } from './ExerciseCard';
 import { useData } from '../hooks/useData';
 import { motion, AnimatePresence, Reorder, useDragControls } from 'framer-motion';
-import { ChevronLeft, Edit2, Check, Search, X, Plus, Save, Moon, GripVertical, ChevronUp, ChevronDown, Repeat, Trash2 } from 'lucide-react';
+import { ChevronLeft, Edit2, Check, Search, X, Plus, Save, Moon, GripVertical, ChevronUp, ChevronDown, Repeat, Trash2, Link2, ClipboardList } from 'lucide-react';
 import { MUSCLE_GROUPS, muscleLabel, typeLabel, machineLabel } from '../data/exercises';
 import confetti from 'canvas-confetti';
 
+// Supersaetze: verbundene Uebungen bekommen Gruppen-Buchstaben (A1, A2 ...) und den Namen der Folgeuebung
+const computeSupersets = (exercises, links) => {
+    const info = {};
+    let group = 0;
+    let i = 0;
+    while (i < exercises.length) {
+        const linked = i < exercises.length - 1 && links.includes(exercises[i].id);
+        if (!linked) { i += 1; continue; }
+        let j = i;
+        while (j < exercises.length - 1 && links.includes(exercises[j].id)) j += 1;
+        const letter = String.fromCharCode(65 + group);
+        for (let k = i; k <= j; k++) {
+            info[exercises[k].id] = { label: `Superset ${letter}${k - i + 1}`, nextName: k < j ? exercises[k + 1].name : null };
+        }
+        group += 1;
+        i = j + 1;
+    }
+    return info;
+};
+
 // Kompakte Zeile zum Sortieren: Griff ziehen = Reihenfolge aendern
 const iconBtn = (disabled) => ({
-    background: 'var(--bg-card-highlight)', border: 'none', borderRadius: '8px', width: '32px', height: '32px',
+    background: 'var(--bg-card-highlight)', border: 'none', borderRadius: '8px', width: '30px', height: '32px',
     display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: disabled ? 'default' : 'pointer',
     color: disabled ? 'var(--text-tertiary)' : 'var(--text-main)', opacity: disabled ? 0.4 : 1, flexShrink: 0, padding: 0
 });
 
-const EditRow = ({ exercise, index, count, onMove, onSwap, onRemove, onDragEnd }) => {
+const EditRow = ({ exercise, index, count, onMove, onSwap, onRemove, onDragEnd, linked, canLink, onToggleLink }) => {
     const controls = useDragControls();
     return (
         <Reorder.Item
@@ -44,6 +64,7 @@ const EditRow = ({ exercise, index, count, onMove, onSwap, onRemove, onDragEnd }
                 </div>
                 <button type="button" aria-label="Nach oben" onClick={() => onMove(-1)} disabled={index === 0} style={iconBtn(index === 0)}><ChevronUp size={18} /></button>
                 <button type="button" aria-label="Nach unten" onClick={() => onMove(1)} disabled={index === count - 1} style={iconBtn(index === count - 1)}><ChevronDown size={18} /></button>
+                <button type="button" aria-label={linked ? 'Superset lösen' : 'Superset mit nächster Übung'} onClick={onToggleLink} disabled={!canLink} style={{ ...iconBtn(!canLink), ...(linked ? { background: 'rgba(191, 90, 242, 0.2)', color: '#bf5af2', opacity: 1 } : {}) }}><Link2 size={16} /></button>
                 <button type="button" aria-label="Übung tauschen" onClick={onSwap} style={iconBtn(false)}><Repeat size={16} /></button>
                 <button type="button" aria-label="Übung entfernen" onClick={onRemove} style={{ ...iconBtn(false), background: 'rgba(255, 69, 58, 0.12)', color: 'var(--danger)' }}><Trash2 size={16} /></button>
             </div>
@@ -52,7 +73,7 @@ const EditRow = ({ exercise, index, count, onMove, onSwap, onRemove, onDragEnd }
 };
 
 export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
-    const { getExercisesForDay, customizeDay, saveWorkout, updateLog, data, addCustomExercise, getAllExercises, saveWorkoutDraft, clearWorkoutDraft, setMachineSelection, getMachineSelection, getLastLoggedSession, isDeloadWeek, bestsByExercise } = useData();
+    const { getExercisesForDay, customizeDay, saveWorkout, updateLog, data, addCustomExercise, getAllExercises, saveWorkoutDraft, clearWorkoutDraft, setMachineSelection, getMachineSelection, getLastLoggedSession, isDeloadWeek, bestsByExercise, getCycleInfo, getSupersetLinks, setSupersetLinks } = useData();
     const [exercises, setExercises] = useState([]);
     const [setsData, setSetsData] = useState({});
     const [notes, setNotes] = useState({}); // Stores notes per exerciseId
@@ -61,6 +82,8 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
     const [isSaving, setIsSaving] = useState(false);
     const [startedAt, setStartedAt] = useState(() => Date.now());
     const [showFinish, setShowFinish] = useState(false);
+    const [links, setLinks] = useState([]); // Uebungs-IDs, die mit der naechsten Uebung ein Superset bilden
+    const [planOpen, setPlanOpen] = useState(true);
 
     // Pausentimer
     const [restDuration, setRestDuration] = useState(() => {
@@ -71,8 +94,11 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
     const exercisesRef = useRef([]);
     exercisesRef.current = exercises;
 
-    const handleSetCompleted = () => {
+    const handleSetCompleted = (exId, meta = {}) => {
         if (editLog) return; // beim Bearbeiten alter Eintraege kein Timer
+        if (meta.nextIsDrop) return; // Dropsatz folgt sofort, keine Pause
+        const info = supersetInfo[exId];
+        if (info && info.nextName) return; // Superset: Pause erst nach der letzten Uebung der Gruppe
         setRestEndAt(Date.now() + restDuration * 1000);
     };
     const handlePreset = (seconds) => {
@@ -112,6 +138,7 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
             setSetsData(initialSets);
             setNotes(initialNotes);
             setMachineSelections(initialMachines);
+            setLinks(editLog.exercises.filter(ex => ex.linkedNext).map(ex => ex.id));
         } else {
             const draft = data.workoutDrafts?.[dayId];
             if (draft) {
@@ -119,38 +146,42 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
                 setSetsData(draft.setsData);
                 setNotes(draft.notes || {});
                 setMachineSelections(draft.machineSelections || {});
+                setLinks(draft.links || []);
                 // Trainingsstart aus dem Entwurf uebernehmen (nur wenn er nicht uralt ist)
                 setStartedAt(draft.startedAt && Date.now() - draft.startedAt < 12 * 3600 * 1000 ? draft.startedAt : Date.now());
             } else {
                 setStartedAt(Date.now());
                 const loaded = getExercisesForDay(planId, dayId);
                 setExercises(loaded);
-                setSetsData(prev => {
-                    const next = { ...prev };
-                    loaded.forEach(ex => {
-                        if (!next[ex.id]) {
-                            const lastSession = getLastLoggedSession(ex.id);
-                            if (lastSession && lastSession.sets && lastSession.sets.length > 0) {
-                                next[ex.id] = lastSession.sets.map(s => ({
-                                    weight: String(s.weight),
-                                    reps: String(s.reps),
-                                    done: false
-                                }));
-                            } else {
-                                next[ex.id] = [{ weight: '', reps: '', done: false }, { weight: '', reps: '', done: false }];
-                            }
-                        }
-                    });
-                    return next;
-                });
+                const savedLinks = getSupersetLinks(planId, dayId);
+                setLinks(savedLinks);
                 setNotes({});
-                // Initialize machine selections from global data or last session
+                // Geraet je Uebung: zuletzt benutztes oder gemerktes
                 const machines = {};
                 loaded.forEach(ex => {
                     const lastSession = getLastLoggedSession(ex.id);
                     machines[ex.id] = lastSession?.machine || getMachineSelection(ex.id);
                 });
                 setMachineSelections(machines);
+                // Plan fuer heute: Saetze, Wiederholungen und Gewicht je nach Zykluswoche, Wohlbefinden und letzter Einheit
+                const cyc = getCycleInfo();
+                const adv = readinessAdvice(wellnessScore((data.wellness || {})[dateKey(new Date())]));
+                const plan = buildSessionPlan({
+                    exercises: loaded, getLast: getLastLoggedSession, machineOf: (id) => machines[id],
+                    cycle: cyc, factor: adv?.factor ?? 1, restSec: restDuration, linkedIds: savedLinks
+                });
+                setSetsData(prev => {
+                    const next = { ...prev };
+                    loaded.forEach(ex => {
+                        if (!next[ex.id]) {
+                            const item = plan.items[ex.id];
+                            next[ex.id] = item && item.sets.length > 0
+                                ? item.sets.map(s => ({ weight: s.weight, reps: s.reps, done: false, type: s.type }))
+                                : [{ weight: '', reps: '', done: false }, { weight: '', reps: '', done: false }];
+                        }
+                    });
+                    return next;
+                });
             }
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -159,7 +190,7 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
     // Auto-save draft
     useEffect(() => {
         if (editLog || exercises.length === 0) return;
-        draftRef.current = { exercises, setsData, notes, machineSelections, startedAt };
+        draftRef.current = { exercises, setsData, notes, machineSelections, startedAt, links };
         const t = setTimeout(() => {
             if (draftRef.current) {
                 saveWorkoutDraft(dayId, draftRef.current);
@@ -168,7 +199,7 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
         }, 600);
         return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [exercises, setsData, notes, machineSelections, startedAt, dayId, editLog]);
+    }, [exercises, setsData, notes, machineSelections, startedAt, links, dayId, editLog]);
 
     // Beim Verlassen der Ansicht noch nicht gespeicherten Entwurf sichern
     useEffect(() => () => {
@@ -201,7 +232,8 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
                 .filter(s => s.done && s.reps)
                 .map(s => ({ ...s, weight: s.weight === '' || s.weight == null ? '0' : s.weight })),
             note: notes[ex.id] || '',
-            machine: machineSelections[ex.id] || 'Free Weights'
+            machine: machineSelections[ex.id] || 'Free Weights',
+            linkedNext: supersetInfo[ex.id] ? Boolean(supersetInfo[ex.id].nextName) : false
         }));
 
         if (editLog) {
@@ -240,6 +272,7 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
         clearWorkoutDraft(dayId);
         // Naechstes Mal startet dieser Trainingstag mit genau diesen Uebungen
         customizeDay(planId, dayId, exercises.map(e => e.id));
+        setSupersetLinks(planId, dayId, links);
         setShowFinish(false);
 
         confetti({
@@ -273,6 +306,12 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
         [next[index], next[target]] = [next[target], next[index]];
         setExercises(next);
         if (!editLog) customizeDay(planId, dayId, next.map(e => e.id));
+    };
+
+    const toggleLink = (exId) => {
+        const next = links.includes(exId) ? links.filter(id => id !== exId) : [...links, exId];
+        setLinks(next);
+        if (!editLog) setSupersetLinks(planId, dayId, next);
     };
 
     const handleSwap = (exId) => {
@@ -369,19 +408,21 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
     const wellnessToday = (data.wellness || {})[dateKey(new Date())];
     const advice = readinessAdvice(wellnessScore(wellnessToday));
     const deload = isDeloadWeek();
-    const factor = deload ? 0.6 : (advice?.factor ?? 1);
     const banner = editLog ? null : deload
-        ? { color: 'var(--accent)', title: 'Deload-Woche', text: 'Gewichte wie zuletzt halten, ca. 40 % weniger Sätze, RPE höchstens 6.' }
+        ? { color: 'var(--accent)', title: 'Deload-Woche', text: 'Ca. 40 % weniger Sätze, Gewicht ca. 10 % leichter, RPE höchstens 6.' }
         : (advice && advice.level !== 'good'
             ? { color: advice.level === 'low' ? 'var(--danger)' : '#ff9f0a', title: advice.title, text: advice.text }
             : null);
-    const targetFor = (exId) => {
-        const last = getLastLoggedSession(exId, machineSelections[exId] || 'Free Weights');
-        if (last?.otherMachine) {
-            return { text: 'Gewicht am neuen Gerät herantasten', label: `Einstieg bei RPE 7, zuletzt auf ${machineLabel(last.machine)}`, setCount: null, kind: 'newMachine' };
-        }
-        return last ? suggestNext(last.sets, { factor, deload, lastRpe: last.rpe }) : null;
-    };
+    const cycle = getCycleInfo();
+    const supersetInfo = computeSupersets(exercises, links);
+    const sessionPlan = useMemo(() => {
+        if (editLog || exercises.length === 0) return null;
+        return buildSessionPlan({
+            exercises, getLast: getLastLoggedSession, machineOf: (id) => machineSelections[id] || 'Free Weights',
+            cycle, factor: advice?.factor ?? 1, restSec: restDuration, linkedIds: links
+        });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [exercises, machineSelections, links, cycle.week, cycle.isDeload, advice?.factor, restDuration, data.logs, editLog]);
 
     return (
         <motion.div
@@ -418,6 +459,37 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
                 </div>
             )}
 
+            {sessionPlan && !isEditing && (
+                <div className="card" style={{ padding: 16, marginBottom: 16 }}>
+                    <button
+                        onClick={() => setPlanOpen(!planOpen)}
+                        style={{ width: '100%', background: 'transparent', border: 'none', color: 'var(--text-main)', padding: 0, cursor: 'pointer', textAlign: 'left' }}
+                    >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <span style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <ClipboardList size={18} color="var(--primary)" /> Dein Plan für heute
+                            </span>
+                            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>{planOpen ? 'Einklappen' : 'Anzeigen'}</span>
+                        </div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 6 }}>
+                            Woche {cycle.week}/{cycle.length} · {sessionPlan.phase.title} · Ziel-RPE {sessionPlan.phase.rpe} · {sessionPlan.totalSets} Arbeitssätze · ca. {sessionPlan.estMinutes} min
+                        </div>
+                    </button>
+                    {planOpen && (
+                        <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            {exercises.map((ex, i) => (
+                                <div key={ex.id} style={{ fontSize: '0.85rem' }}>
+                                    <span style={{ color: 'var(--text-tertiary)' }}>{i + 1}.</span> <b style={{ fontWeight: 600 }}>{ex.name}</b>
+                                    {supersetInfo[ex.id] && <span style={{ color: '#bf5af2', fontSize: '0.7rem', marginLeft: 6 }}>{supersetInfo[ex.id].label}</span>}
+                                    <div style={{ color: 'var(--text-secondary)', marginLeft: 18 }}>{sessionPlan.items[ex.id]?.text}</div>
+                                </div>
+                            ))}
+                            <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>{sessionPlan.phase.note} Die Sätze sind unten schon vorausgefüllt, du kannst alles anpassen.</div>
+                        </div>
+                    )}
+                </div>
+            )}
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {isEditing ? (
                     <>
@@ -434,6 +506,9 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
                                     onMove={(d) => moveExercise(i, d)}
                                     onSwap={() => handleSwap(ex.id)}
                                     onRemove={() => handleRemove(ex.id)}
+                                    linked={Boolean(supersetInfo[ex.id]?.nextName)}
+                                    canLink={i < exercises.length - 1}
+                                    onToggleLink={() => toggleLink(ex.id)}
                                     onDragEnd={commitOrder}
                                 />
                             ))}
@@ -455,7 +530,9 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
                         machineSelection={machineSelections[ex.id]}
                         onMachineChange={(mfg) => handleMachineChange(ex.id, mfg)}
                         onSetCompleted={handleSetCompleted}
-                        target={editLog ? null : targetFor(ex.id)}
+                        target={sessionPlan ? sessionPlan.items[ex.id] : null}
+                        supersetBadge={supersetInfo[ex.id]?.label}
+                        supersetNextName={supersetInfo[ex.id]?.nextName}
                     />
                 ))}
                 {exercises.length === 0 && (
