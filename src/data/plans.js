@@ -211,3 +211,15 @@ export const getSuggestedExercisesForDayName = (dayName) => {
     return [];
 };
 
+/** Trainingsarten, die man spontan an einem Tag waehlen kann (auch wenn sie nicht im Plan stehen) */
+export const ADHOC_TYPES = [
+    { id: 'adhoc_upper', name: 'Oberkörper', label: 'Oberkörper (Upper)', exercises: getSuggestedExercisesForDayName('Upper') },
+    { id: 'adhoc_lower', name: 'Unterkörper', label: 'Unterkörper (Lower)', exercises: getSuggestedExercisesForDayName('Lower') },
+    { id: 'adhoc_fullbody', name: 'Ganzkörper', label: 'Ganzkörper', exercises: ['squat', 'bench_press', 'barbell_row', 'ohp', 'rdl', 'lat_pulldown'] },
+    { id: 'adhoc_push', name: 'Push', label: 'Push (Brust, Schultern, Trizeps)', exercises: getSuggestedExercisesForDayName('Push') },
+    { id: 'adhoc_pull', name: 'Pull', label: 'Pull (Rücken, Bizeps)', exercises: getSuggestedExercisesForDayName('Pull') },
+    { id: 'adhoc_legs', name: 'Beine', label: 'Beine (Legs)', exercises: getSuggestedExercisesForDayName('Legs') },
+    { id: 'adhoc_chestback', name: 'Brust & Rücken', label: 'Brust & Rücken', exercises: getSuggestedExercisesForDayName('Chest & Back') },
+    { id: 'adhoc_shoulderarms', name: 'Schultern & Arme', label: 'Schultern & Arme', exercises: getSuggestedExercisesForDayName('Shoulders & Arms') },
+    { id: 'adhoc_custom', name: 'Eigenes Training', label: 'Eigenes Training (Übungen selbst wählen)', exercises: [] }
+];

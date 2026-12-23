@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo, createContext, useContext, createElement } from 'react';
 import { isSameDay, parseISO } from 'date-fns';
 import { cycleInfo, dateKey } from '../lib/progression';
-import { PLANS } from '../data/plans';
+import { PLANS, ADHOC_TYPES } from '../data/plans';
 import { EXERCISES as DEFAULT_EXERCISES } from '../data/exercises';
 
 const DataContext = createContext(null);
@@ -45,7 +45,8 @@ const INITIAL_DATA = {
     wellness: {}, // { 'YYYY-MM-DD': { sleep, energy, soreness, stress } } (1-5, 5 = gut)
     settings: { weeklyProgression: 12 }, // woechentliche Steigerung in Prozent
     cycleStart: null, // Beginn des 4-Wochen-Zyklus (ISO), sonst startDate
-    supersets: {} // { 'planId|dayId': [uebungIds, die mit der naechsten Uebung als Superset verbunden sind] }
+    supersets: {}, // { 'planId|dayId': [uebungIds, die mit der naechsten Uebung als Superset verbunden sind] }
+    adhocDays: {} // spontan gewaehlte Trainingsarten: { 'adhoc_upper': { id, name, exercises } }
     // Note: We merge DEFAULT_EXERCISES + customExercises in memory
 };
 
@@ -347,7 +348,7 @@ function useDataProvider() {
         const d = date instanceof Date ? date : new Date(date);
         const ov = (data.scheduleOverrides || {})[dateKey(d)];
         if (ov && ov.planId === plan.id) {
-            const forced = plan.days.find(x => x.id === ov.dayId);
+            const forced = plan.days.find(x => x.id === ov.dayId) || (data.adhocDays || {})[ov.dayId];
             if (forced) return forced;
         }
         if (plan.id === 'ppl_ul_hybrid' || plan.days.length === 7) {
@@ -372,7 +373,7 @@ function useDataProvider() {
         const log = (data.logs || []).find(l => { try { return isSameDay(parseISO(l.date), d); } catch { return false; } });
         if (log) {
             const p = getAllPlans().find(x => x.id === log.planId) || getPlan();
-            const day = p?.days?.find(x => x.id === log.dayId);
+            const day = p?.days?.find(x => x.id === log.dayId) || (data.adhocDays || {})[log.dayId] || ADHOC_TYPES.find(t => t.id === log.dayId);
             return day || { id: log.dayId, name: String(log.dayId || '').replace(/_/g, ' ') };
         }
         return getWorkoutForDate(d);
@@ -388,6 +389,19 @@ function useDataProvider() {
             else delete next[key];
             return { ...prev, scheduleOverrides: next };
         });
+    };
+
+    // Spontan ein Training waehlen, das nicht im Plan steht (z. B. Oberkörper statt Brust & Rücken)
+    const setAdhocDayForDate = (date, typeId) => {
+        const type = ADHOC_TYPES.find(t => t.id === typeId);
+        const plan = getPlan();
+        if (!type || !plan) return;
+        const key = dateKey(date instanceof Date ? date : new Date(date));
+        setData(prev => ({
+            ...prev,
+            adhocDays: { ...(prev.adhocDays || {}), [type.id]: (prev.adhocDays || {})[type.id] || { id: type.id, name: type.name, exercises: type.exercises } },
+            scheduleOverrides: { ...(prev.scheduleOverrides || {}), [key]: { planId: plan.id, dayId: type.id } }
+        }));
     };
 
     const saveWellness = (entry, date = new Date()) => {
@@ -519,6 +533,11 @@ function useDataProvider() {
                 const found = allExercises.find(e => e.id === id);
                 return found || { id, name: id.replace(/_/g, ' '), muscle: 'Other', type: 'Custom' };
             }).filter(Boolean);
+        }
+
+        if (String(dayId).startsWith('adhoc_')) {
+            const ad = (data.adhocDays || {})[dayId];
+            return ((ad && ad.exercises) || []).map(id => allExercises.find(e => e.id === id) || { id, name: id.replace(/_/g, ' '), muscle: 'Other', type: 'Custom' });
         }
 
         const day = plan.days.find(d => d.id === dayId) || plan.days[0];
@@ -698,6 +717,7 @@ function useDataProvider() {
         getCycleInfo,
         getActualWorkoutForDate,
         setDayForDate,
+        setAdhocDayForDate,
         saveWellness,
         updateSettings,
         restartCycle,
