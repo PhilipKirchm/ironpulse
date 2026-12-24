@@ -8,10 +8,12 @@ import { DayPicker } from './DayPicker';
 import { machineLabel } from '../data/exercises';
 import { logDurationMin, logLoadAU } from '../lib/progression';
 import { sessionKcal } from '../lib/nutrition';
+import { CardioLogCard } from './CardioLogCard';
+import { getSessionStats, isNative } from '../lib/watch';
 import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, format, isSameMonth, isSameDay, addMonths, subMonths, parseISO } from 'date-fns';
 
 export const CalendarView = ({ onEditWorkout }) => {
-    const { getWorkoutForDate, getActualWorkoutForDate, isDeloadWeek, data, getAllExercises } = useData();
+    const { getWorkoutForDate, getActualWorkoutForDate, isDeloadWeek, data, getAllExercises, updateLog, deleteLog } = useData();
     const allExercises = getAllExercises();
     const [currentMonth, setCurrentMonth] = useState(new Date());
     const [direction, setDirection] = useState(0);
@@ -41,7 +43,13 @@ export const CalendarView = ({ onEditWorkout }) => {
 
     const isDeload = isDeloadWeek(new Date());
 
-    const selectedLog = data.logs?.find(log => isSameDay(parseISO(log.date), selectedDate));
+    const selectedLog = data.logs?.find(log => log.kind !== 'cardio' && isSameDay(parseISO(log.date), selectedDate));
+    const cardioLogs = (data.logs || []).filter(log => log.kind === 'cardio' && isSameDay(parseISO(log.date), selectedDate));
+    const loadWatchStats = async (log) => {
+        const stats = await getSessionStats(log.startedAt, log.endedAt);
+        if (stats) updateLog(log.date, { ...log, ...stats });
+        else window.alert('Keine Pulsdaten gefunden. Synchronisiere zuerst Samsung Health und versuche es später noch einmal.');
+    };
 
     return (
         <motion.div
@@ -121,7 +129,8 @@ export const CalendarView = ({ onEditWorkout }) => {
                     const isSelected = isSameDay(day, selectedDate);
                     const isCurrentMonth = isSameMonth(day, currentMonth);
                     const isRest = isRestDayName(workout?.name);
-                    const hasLog = data.logs?.some(log => isSameDay(parseISO(log.date), day));
+                    const hasLog = data.logs?.some(log => log.kind !== 'cardio' && isSameDay(parseISO(log.date), day));
+                    const hasCardio = !hasLog && data.logs?.some(log => log.kind === 'cardio' && isSameDay(parseISO(log.date), day));
 
                     return (
                         <motion.div
@@ -157,7 +166,7 @@ export const CalendarView = ({ onEditWorkout }) => {
                                 {isRest ? 'PAUSE' : workout?.name?.split(' ')[0]?.toUpperCase()}
                             </div>
                             <div style={{ fontSize: '0.75rem', filter: isSelected ? 'invert(1)' : 'none', position: 'relative' }}>
-                                {hasLog ? '✅' : (isRest ? '☕' : (day < todayStart ? '○' : '🔥'))}
+                                {hasLog ? '✅' : (hasCardio ? '🏃' : (isRest ? '☕' : (day < todayStart ? '○' : '🔥')))}
                             </div>
                         </motion.div>
                     );
@@ -169,6 +178,10 @@ export const CalendarView = ({ onEditWorkout }) => {
                 <h3 className="subtitle" style={{ marginBottom: '16px' }}>
                     {isSameDay(selectedDate, new Date()) ? 'Heute' : format(selectedDate, 'd. MMMM yyyy', { locale: de })}
                 </h3>
+
+                {cardioLogs.map(cl => (
+                    <CardioLogCard key={cl.date} log={cl} onDelete={(l) => deleteLog(l.date)} />
+                ))}
 
                 {selectedLog ? (
                     <div className="card" style={{ padding: '20px' }}>
@@ -182,10 +195,14 @@ export const CalendarView = ({ onEditWorkout }) => {
                             </div>
                         </div>
 
-                        {(selectedLog.durationSec > 0 || selectedLog.rpe > 0) && (
+                        {(selectedLog.durationSec > 0 || selectedLog.rpe > 0 || selectedLog.avgHr > 0) && (
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '14px', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                                 {logDurationMin(selectedLog) && <span style={chip}>⏱ {Math.round(logDurationMin(selectedLog))} min</span>}
                                 {selectedLog.rpe > 0 && <span style={chip}>RPE {selectedLog.rpe}</span>}
+                                {selectedLog.avgHr > 0 && <span style={chip}>♥ Ø {selectedLog.avgHr}{selectedLog.maxHr ? ` · max ${selectedLog.maxHr}` : ''}</span>}
+                                {!selectedLog.avgHr && selectedLog.startedAt && selectedLog.endedAt && isNative() && (
+                                    <button onClick={() => loadWatchStats(selectedLog)} style={{ ...chip, border: 'none', color: 'var(--primary)', cursor: 'pointer' }}>Pulsdaten der Uhr laden</button>
+                                )}
                                 {logLoadAU(selectedLog) && <span style={chip}>{Math.round(logLoadAU(selectedLog))} AU</span>}
                                 {(() => {
                                     const kg = parseFloat(String(data.goals?.currentBodyweight || '').replace(',', '.'));

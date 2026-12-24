@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { RestTimer } from './RestTimer';
 import { ElapsedTime } from './ElapsedTime';
 import { FinishSheet } from './FinishSheet';
+import { getSessionStats } from '../lib/watch';
 import { dateKey, readinessAdvice, wellnessScore, buildSessionPlan } from '../lib/progression';
 import { ExerciseCard } from './ExerciseCard';
 import { useData } from '../hooks/useData';
@@ -270,6 +271,8 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
         };
         saveWorkout(log);
         clearWorkoutDraft(dayId);
+        // Pulsdaten der Uhr nachtragen, falls sie schon synchronisiert wurden (sonst spaeter im Kalender)
+        getSessionStats(log.startedAt, log.endedAt).then(stats => { if (stats) updateLog(log.date, { ...log, ...stats }); }).catch(() => {});
         // Naechstes Mal startet dieser Trainingstag mit genau diesen Uebungen
         customizeDay(planId, dayId, exercises.map(e => e.id));
         setSupersetLinks(planId, dayId, links);

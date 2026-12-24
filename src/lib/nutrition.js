@@ -39,11 +39,27 @@ export const sessionKcal = ({ rpe, durationMin, kg }) => {
     return Math.round((sessionMET(rpe) - 1) * kg * (durationMin / 60));
 };
 
+// Zusatzverbrauch einer Cardio-Einheit (MET-Naeherung, ohne Ruheumsatz)
+export const cardioKcal = ({ activity, durationMin, distanceKm, rpe, kg }) => {
+    if (!(durationMin > 0) || !(kg > 0)) return 0;
+    const speed = distanceKm > 0 ? distanceKm / (durationMin / 60) : null;
+    const r = rpe || 5;
+    let met;
+    if (activity === 'run') met = speed ? Math.min(16, Math.max(6, speed * 1.0)) : 7 + r * 0.4;
+    else if (activity === 'walk') met = speed ? Math.min(7, Math.max(2.5, speed * 0.7)) : 3.5;
+    else if (activity === 'bike') met = 5 + r * 0.5;
+    else if (activity === 'swim') met = 5 + r * 0.5;
+    else met = 4 + r * 0.5;
+    return Math.round((met - 1) * kg * (durationMin / 60));
+};
+
 export function averageSessionKcal(logs, kg, now = new Date(), days = 28) {
     const since = new Date(now).getTime() - days * 86400000;
     const values = (logs || [])
         .filter((l) => new Date(l.date).getTime() >= since && l.durationSec > 0)
-        .map((l) => sessionKcal({ rpe: l.rpe, durationMin: l.durationSec / 60, kg }))
+        .map((l) => (l.kind === 'cardio'
+            ? (l.kcal > 0 ? l.kcal : cardioKcal({ activity: l.activity, durationMin: l.durationSec / 60, distanceKm: l.distanceKm, rpe: l.rpe, kg }))
+            : sessionKcal({ rpe: l.rpe, durationMin: l.durationSec / 60, kg })))
         .filter((v) => v > 0);
     if (values.length === 0) return null;
     return Math.round(values.reduce((a, b) => a + b, 0) / values.length);

@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { TrainingLoad } from './TrainingLoad';
 import { machineLabel } from '../data/exercises';
 import { CaloriePlan } from './CaloriePlan';
+import { CARDIO_GOALS } from '../lib/cardio';
 import { NEAT_OPTIONS, RATE_OPTIONS } from '../lib/nutrition';
 
 export const StatsView = () => {
@@ -14,7 +15,7 @@ export const StatsView = () => {
     const [selectedExercise, setSelectedExercise] = useState('bench_press');
     const [selectedMachine, setSelectedMachine] = useState(null);
     const [isEditingGoals, setIsEditingGoals] = useState(false);
-    const [tempGoals, setTempGoals] = useState({ current: '', target: '', height: '', age: '', sex: 'male', neat: 'light', rate: 'normal' });
+    const [tempGoals, setTempGoals] = useState({ current: '', target: '', height: '', age: '', sex: 'male', neat: 'light', rate: 'normal', cardioGoal: 'health', restingHr: '' });
 
     // Init temp goals on load (or when data changes)
     useEffect(() => {
@@ -25,7 +26,9 @@ export const StatsView = () => {
             age: data.goals.age || '',
             sex: data.goals.sex || 'male',
             neat: data.goals.neat || 'light',
-            rate: data.goals.rate || 'normal'
+            rate: data.goals.rate || 'normal',
+            cardioGoal: data.goals.cardioGoal || 'health',
+            restingHr: data.goals.restingHr || ''
         });
     }, [data.goals]);
 
@@ -37,6 +40,8 @@ export const StatsView = () => {
         setGoal('sex', tempGoals.sex);
         setGoal('neat', tempGoals.neat);
         setGoal('rate', tempGoals.rate);
+        setGoal('cardioGoal', tempGoals.cardioGoal);
+        setGoal('restingHr', tempGoals.restingHr);
         setIsEditingGoals(false);
     };
 
@@ -200,6 +205,14 @@ export const StatsView = () => {
                             <select className="input-field" value={tempGoals.rate} onChange={e => setTempGoals(prev => ({ ...prev, rate: e.target.value }))} style={{ padding: '8px' }}>
                                 {RATE_OPTIONS.map(o => <option key={o.id} value={o.id}>{o.label} (ca. {o.kgPerWeek.toLocaleString('de-AT')} kg pro Woche)</option>)}
                             </select>
+                        </label>
+                        <label style={{ ...goalLabel, gridColumn: 'span 2' }}>Cardio-Ziel
+                            <select className="input-field" value={tempGoals.cardioGoal} onChange={e => setTempGoals(prev => ({ ...prev, cardioGoal: e.target.value }))} style={{ padding: '8px' }}>
+                                {CARDIO_GOALS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+                            </select>
+                        </label>
+                        <label style={{ ...goalLabel, gridColumn: 'span 2' }}>Ruhepuls (optional, falls keine Uhr)
+                            <input className="input-field" type="number" inputMode="numeric" value={tempGoals.restingHr} onChange={e => setTempGoals(prev => ({ ...prev, restingHr: e.target.value }))} style={{ padding: '8px' }} />
                         </label>
                     </div>
                 )}

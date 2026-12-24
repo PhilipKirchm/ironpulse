@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo, createContext, useContext, createElement } from 'react';
 import { isSameDay, parseISO } from 'date-fns';
 import { cycleInfo, dateKey } from '../lib/progression';
+import { activityLabel } from '../lib/cardio';
 import { PLANS, ADHOC_TYPES } from '../data/plans';
 import { EXERCISES as DEFAULT_EXERCISES } from '../data/exercises';
 
@@ -370,7 +371,12 @@ function useDataProvider() {
     // Was wurde an diesem Datum tatsaechlich trainiert (Log) bzw. ist geplant (Override > Plan)?
     const getActualWorkoutForDate = (date) => {
         const d = date instanceof Date ? date : new Date(date);
-        const log = (data.logs || []).find(l => { try { return isSameDay(parseISO(l.date), d); } catch { return false; } });
+        const dayLogs = (data.logs || []).filter(l => { try { return isSameDay(parseISO(l.date), d); } catch { return false; } });
+        const log = dayLogs.find(l => l.kind !== 'cardio');
+        if (!log && dayLogs.length > 0) {
+            // Nur Cardio an diesem Tag (z. B. Laufen am Ruhetag)
+            return { id: dayLogs[0].dayId, name: activityLabel(dayLogs[0].activity) };
+        }
         if (log) {
             const p = getAllPlans().find(x => x.id === log.planId) || getPlan();
             const day = p?.days?.find(x => x.id === log.dayId) || (data.adhocDays || {})[log.dayId] || ADHOC_TYPES.find(t => t.id === log.dayId);
@@ -478,6 +484,11 @@ function useDataProvider() {
                 currentDayIndex: (prev.currentDayIndex + 1) % (plan?.days.length || 1)
             };
         });
+    };
+
+    // Cardio-Einheit (Laufen, Radfahren ...) speichern, ohne den Trainingsplan weiterzuschalten
+    const saveCardio = (cardioLog) => {
+        setData(prev => ({ ...prev, logs: [cardioLog, ...(prev.logs || [])] }));
     };
 
     const updateLog = (originalDate, updatedLog) => {
@@ -598,6 +609,7 @@ function useDataProvider() {
         const now = new Date();
         return (data.logs || []).find(log => {
             try {
+                if (log.kind === 'cardio') return false; // Cardio zaehlt nicht als erledigtes Krafttraining
                 return isSameDay(parseISO(log.date), now);
             } catch {
                 return false;
@@ -717,6 +729,7 @@ function useDataProvider() {
         getCycleInfo,
         getActualWorkoutForDate,
         setDayForDate,
+        saveCardio,
         setAdhocDayForDate,
         saveWellness,
         updateSettings,

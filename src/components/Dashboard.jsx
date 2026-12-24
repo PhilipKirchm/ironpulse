@@ -6,6 +6,10 @@ import { isRestDayName, dayLabel } from '../data/plans';
 import { muscleLabel, machineLabel } from '../data/exercises';
 import { DayPicker } from './DayPicker';
 import { WellnessCard } from './WellnessCard';
+import { WatchCard } from './WatchCard';
+import { CardioCard } from './CardioCard';
+import { CardioSheet } from './CardioSheet';
+import { useWatch } from '../hooks/useWatch';
 import { Settings, Play, Dumbbell, Calendar, ChevronRight, ChevronDown, Check } from 'lucide-react';
 
 export const Dashboard = ({ onStartWorkout, onOpenSettings }) => {
@@ -13,6 +17,8 @@ export const Dashboard = ({ onStartWorkout, onOpenSettings }) => {
     const currentDay = getCurrentDay();
     const [openMuscle, setOpenMuscle] = useState(null);
     const [pickerOpen, setPickerOpen] = useState(false);
+    const [cardioOpen, setCardioOpen] = useState(false);
+    const watch = useWatch();
     const cycle = getCycleInfo();
     const isCompleted = hasCompletedWorkoutToday();
     const nextDay = getNextTrainingDay();
@@ -93,6 +99,9 @@ export const Dashboard = ({ onStartWorkout, onOpenSettings }) => {
                     </>
                 )}
             </div>
+
+            <WatchCard watch={watch} />
+            <CardioCard watch={watch} onLog={() => setCardioOpen(true)} />
 
             <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
@@ -179,6 +188,7 @@ export const Dashboard = ({ onStartWorkout, onOpenSettings }) => {
                 )}
             </div>
             {pickerOpen && <DayPicker date={new Date()} onClose={() => setPickerOpen(false)} />}
+            {cardioOpen && <CardioSheet watch={watch} onClose={() => setCardioOpen(false)} />}
         </motion.div>
     );
 };
