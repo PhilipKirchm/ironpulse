@@ -4,12 +4,13 @@ import { RestTimer } from './RestTimer';
 import { ElapsedTime } from './ElapsedTime';
 import { FinishSheet } from './FinishSheet';
 import { getSessionStats } from '../lib/watch';
+import { scheduleRestEnd, cancelRestEnd } from '../lib/notify';
 import { dateKey, readinessAdvice, wellnessScore, buildSessionPlan } from '../lib/progression';
 import { ExerciseCard } from './ExerciseCard';
 import { useData } from '../hooks/useData';
 import { motion, AnimatePresence, Reorder, useDragControls } from 'framer-motion';
 import { ChevronLeft, Edit2, Check, Search, X, Plus, Save, Moon, GripVertical, ChevronUp, ChevronDown, Repeat, Trash2, Link2, ClipboardList } from 'lucide-react';
-import { MUSCLE_GROUPS, muscleLabel, typeLabel, machineLabel } from '../data/exercises';
+import { MUSCLE_GROUPS, muscleLabel, typeLabel, machineLabel, isAssisted } from '../data/exercises';
 import confetti from 'canvas-confetti';
 
 // Supersaetze: verbundene Uebungen bekommen Gruppen-Buchstaben (A1, A2 ...) und den Namen der Folgeuebung
@@ -109,6 +110,26 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
     };
     const handleAdjust = (delta) => setRestEndAt(prev => (prev ? prev + delta * 1000 : prev));
     const closeTimer = useCallback(() => setRestEndAt(null), []);
+
+    // Naechster offener Satz als Text fuer die Benachrichtigung (erscheint auch auf der Smartwatch)
+    const nextSetHint = () => {
+        for (const ex of exercises) {
+            const sets = setsData[ex.id] || [];
+            const idx = sets.findIndex(s => !s.done);
+            if (idx !== -1) {
+                const s = sets[idx];
+                return `Weiter: ${ex.name}, Satz ${idx + 1}${s.weight ? ` (${s.weight} kg × ${s.reps || '?'})` : ''}`;
+            }
+        }
+        return 'Alle Sätze erledigt. Training beenden?';
+    };
+    // Pausenende als Benachrichtigung planen (vibriert auch auf der Uhr, wenn das Handy in der Tasche liegt)
+    useEffect(() => {
+        if (restEndAt && !editLog) scheduleRestEnd(restEndAt, nextSetHint());
+        else cancelRestEnd();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [restEndAt]);
+    useEffect(() => () => { cancelRestEnd(); }, []);
     const [swappingId, setSwappingId] = useState(null); // ID or 'NEW'
     const [searchQuery, setSearchQuery] = useState('');
 
@@ -116,6 +137,7 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
     const [isCreating, setIsCreating] = useState(false);
     const [newExerciseName, setNewExerciseName] = useState('');
     const [newExerciseMuscle, setNewExerciseMuscle] = useState('Chest');
+    const [newExerciseAssisted, setNewExerciseAssisted] = useState(false);
 
     // Load exercises (including custom ones)
     const allExercises = getAllExercises();
@@ -234,6 +256,8 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
                 .map(s => ({ ...s, weight: s.weight === '' || s.weight == null ? '0' : s.weight })),
             note: notes[ex.id] || '',
             machine: machineSelections[ex.id] || 'Free Weights',
+            assisted: isAssisted(ex),
+            bw: parseFloat(String(data.goals?.currentBodyweight || '').replace(',', '.')) || null,
             linkedNext: supersetInfo[ex.id] ? Boolean(supersetInfo[ex.id].nextName) : false
         }));
 
@@ -331,7 +355,8 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
 
     const handleCreateCustom = () => {
         if (!newExerciseName.trim()) return;
-        const newEx = addCustomExercise(newExerciseName.trim(), newExerciseMuscle);
+        const newEx = addCustomExercise(newExerciseName.trim(), newExerciseMuscle, newExerciseAssisted);
+        setNewExerciseAssisted(false);
 
         // Objekt direkt uebergeben: allExercises kennt die neue Uebung erst nach dem naechsten Render
         commitSwapOrAdd(newEx);
@@ -634,6 +659,10 @@ export const WorkoutView = ({ planId, dayId, onFinish, onBack, editLog }) => {
                                         </button>
                                     ))}
                                 </div>
+                                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '24px', color: 'var(--text-secondary)', fontSize: '0.9rem', cursor: 'pointer' }}>
+                                    <input type="checkbox" checked={newExerciseAssisted} onChange={(e) => setNewExerciseAssisted(e.target.checked)} style={{ marginTop: '3px' }} />
+                                    <span>Gegengewicht-Gerät (Assisted): Mehr Gewicht am Stapel macht die Übung leichter, zum Beispiel unterstützte Klimmzüge.</span>
+                                </label>
                                 <button
                                     className="btn-primary"
                                     style={{ width: '100%' }}

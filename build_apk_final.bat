@@ -5,8 +5,10 @@ echo ========================================
 echo.
 
 REM Set Java environment
-set JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
-set PATH=%JAVA_HOME%\bin;%PATH%
+set "JAVA_HOME=C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot"
+set "PATH=%JAVA_HOME%\bin;%PATH%"
+set "ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk"
+set "ANDROID_SDK_ROOT=%ANDROID_HOME%"
 
 echo [1/5] Checking Java...
 java -version

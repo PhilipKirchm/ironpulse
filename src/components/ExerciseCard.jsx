@@ -2,7 +2,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Repeat, Trash2, Trophy, MoreHorizontal, Plus, X, RotateCcw, Target } from 'lucide-react';
 import { useState } from 'react';
-import { MACHINE_MANUFACTURERS, muscleLabel, machineLabel } from '../data/exercises';
+import { MACHINE_MANUFACTURERS, muscleLabel, machineLabel, isAssisted } from '../data/exercises';
 import { isMainSet, SET_TYPES, SET_TYPE_LABEL } from '../lib/progression';
 
 const TYPE_STYLE = {
@@ -18,10 +18,15 @@ export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onS
     };
 
     // Dropsatz: sofort im Anschluss, ca. 20 % leichter
+    const assisted = isAssisted(exercise);
+
     const addDropSet = () => {
         const prev = [...sets].reverse().find(s => s.weight !== '' && s.weight !== undefined);
         const w = parseFloat(String(prev?.weight ?? '').replace(',', '.'));
-        const dropW = w > 0 ? String(Math.round((w * 0.8) / 1.25) * 1.25) : '';
+        // Normal: ca. 20 % leichter. Gegengewicht: ca. 25 % MEHR Hilfe (= leichter)
+        const dropW = assisted
+            ? String(w > 0 ? Math.round((w * 1.25) / 2.5) * 2.5 : 10)
+            : (w > 0 ? String(Math.round((w * 0.8) / 1.25) * 1.25) : '');
         onUpdateSets(exercise.id, [...sets, { weight: dropW, reps: '', done: false, type: 'drop' }]);
     };
 
@@ -84,9 +89,9 @@ export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onS
                         <div style={{ fontSize: '0.75rem', color: '#bf5af2', marginTop: '4px' }}>Danach direkt weiter mit: {supersetNextName}</div>
                     )}
                 </div>
-                {pr > 0 && (
+                {(pr > 0 || (assisted && pr === 0)) && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(255, 215, 0, 0.12)', color: '#FFD700', fontSize: '0.75rem', padding: '4px 10px', borderRadius: '6px', fontWeight: '700', border: '1px solid rgba(255, 215, 0, 0.3)' }}>
-                        <Trophy size={13} /> PR: {pr}kg{machineSelection && machineSelection !== 'Free Weights' ? ` · ${machineLabel(machineSelection)}` : ''}
+                        <Trophy size={13} /> {assisted ? `Bestwert: ${pr === 0 ? 'ohne Hilfe' : `${pr} kg Hilfe`}` : `PR: ${pr}kg`}{machineSelection && machineSelection !== 'Free Weights' ? ` · ${machineLabel(machineSelection)}` : ''}
                     </div>
                 )}
             </div>
@@ -97,7 +102,7 @@ export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onS
                         <span style={{ color: lastSession.otherMachine ? '#ff9f0a' : 'var(--primary)', fontWeight: 600, marginRight: '4px' }}>
                             Letztes Mal{lastSession.machine && lastSession.machine !== 'Free Weights' ? ` (${machineLabel(lastSession.machine)}${lastSession.otherMachine ? ', anderes Gerät' : ''})` : (lastSession.otherMachine ? ' (anderes Gerät)' : '')}:
                         </span>
-                        {lastSession.sets.map(s => `${s.weight}kg×${s.reps}`).join(' | ')}
+                        {lastSession.sets.map(s => `${s.weight}kg${assisted ? ' Hilfe' : ''}×${s.reps}`).join(' | ')}
                     </div>
                     <button
                         type="button"
@@ -152,9 +157,14 @@ export const ExerciseCard = ({ exercise, onUpdateSets, sets = [], isEditing, onS
                             ))}
                         </select>
                     </div>
+                    {assisted && (
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', background: 'rgba(10, 132, 255, 0.08)', padding: '8px 10px', borderRadius: '8px', marginBottom: '10px' }}>
+                            Gegengewicht-Gerät: Mehr Gewicht am Stapel macht die Übung leichter. Dein Ziel ist weniger Hilfe.
+                        </div>
+                    )}
                     <div style={{ display: 'grid', gridTemplateColumns: '30px 1fr 1fr 40px 30px', gap: '8px', marginBottom: '8px', fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600, textTransform: 'uppercase' }}>
                         <span style={{ textAlign: 'center' }}>#</span>
-                        <span>kg</span>
+                        <span>{assisted ? 'Hilfe (kg)' : 'kg'}</span>
                         <span>Wdh.</span>
                         <span style={{ textAlign: 'center' }}></span>
                         <span></span>

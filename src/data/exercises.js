@@ -49,7 +49,8 @@ export const EXERCISES = [
 
     // --- BACK ---
     { id: 'pull_up', name: 'Pull Up', muscle: 'Back', type: 'Compound', substitutes: ['lat_pulldown', 'assisted_pull_up'] },
-    { id: 'assisted_pull_up', name: 'Assisted Pull Up', muscle: 'Back', type: 'Compound', substitutes: ['pull_up'] },
+    { id: 'assisted_pull_up', name: 'Assisted Pull Up', muscle: 'Back', type: 'Compound', substitutes: ['pull_up', 'lat_pulldown'], assisted: true },
+    { id: 'assisted_dip', name: 'Assisted Dip', muscle: 'Chest', type: 'Compound', substitutes: ['dip', 'machine_dip'], assisted: true },
     { id: 'toes_to_bar_pull_up', name: 'Pull Up (Weighted)', muscle: 'Back', type: 'Compound', substitutes: ['pull_up'] },
     { id: 'chin_up', name: 'Chin Up', muscle: 'Back', type: 'Compound', substitutes: ['pull_up'] },
     { id: 'lat_pulldown', name: 'Lat Pulldown (Wide)', muscle: 'Back', type: 'Compound', substitutes: ['pull_up', 'v_grip_pulldown'] },
@@ -163,3 +164,7 @@ export const typeLabel = (t) => TYPE_LABELS[t] || t || '';
 export const machineLabel = (m) => MACHINE_LABELS[m] || m || '';
 
 export const getExerciseById = (id) => EXERCISES.find(e => e.id === id);
+
+// Gegengewicht-Geraete (Assisted): mehr Gewicht am Stapel = LEICHTER. Besser wird man mit weniger Hilfe.
+export const DEFAULT_ASSISTED_IDS = new Set(EXERCISES.filter((e) => e.assisted).map((e) => e.id));
+export const isAssisted = (ex) => Boolean(ex && (ex.assisted || DEFAULT_ASSISTED_IDS.has(ex.id)));

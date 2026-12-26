@@ -5,7 +5,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'rec
 import { Trophy, Target, TrendingUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { TrainingLoad } from './TrainingLoad';
-import { machineLabel } from '../data/exercises';
+import { machineLabel, isAssisted } from '../data/exercises';
 import { CaloriePlan } from './CaloriePlan';
 import { CARDIO_GOALS } from '../lib/cardio';
 import { NEAT_OPTIONS, RATE_OPTIONS } from '../lib/nutrition';
@@ -61,6 +61,10 @@ export const StatsView = () => {
         : (machinesForExercise[0] || 'all');
     const exerciseBests = bestsByExercise ? bestsByExercise[selectedExercise] : null;
 
+    // Gegengewicht-Geraet? Dann zaehlt die Last (Koerpergewicht minus Hilfe), nicht das Gewicht am Stapel
+    const bwNow = parseFloat(String(data.goals?.currentBodyweight || '').replace(',', '.')) || 0;
+    const selectedAssisted = isAssisted(getAllExercises().find(e => e.id === selectedExercise) || { id: selectedExercise });
+
     // Prepare chart data for selected exercise
     const chartData = (data.logs || [])
         .map(log => {
@@ -74,9 +78,19 @@ export const StatsView = () => {
             let bestWeight = 0;
             let bestReps = 0;
 
+            const assistedLog = selectedAssisted || exLog.assisted;
+            const bw = exLog.bw || bwNow;
             exLog.sets.forEach(s => {
                 const w = parseFloat(s.weight) || 0;
                 const r = parseFloat(s.reps) || 0;
+                if (assistedLog) {
+                    if (!(bw > 0) || r <= 0 || s.type === 'warmup') return;
+                    const load = Math.max(0, bw - w);
+                    if (load <= 0) return;
+                    const est = load * (1 + r / 30);
+                    if (est > best1RM) { best1RM = est; bestWeight = w; bestReps = r; }
+                    return;
+                }
                 if (w > 0 && r > 0) {
                     // Epley Formula for 1RM estimate
                     const oneRM = w * (1 + r / 30);
@@ -95,6 +109,7 @@ export const StatsView = () => {
             });
 
             if (best1RM === 0) return null;
+            const isAssistedPoint = Boolean(assistedLog);
 
             return {
                 date: new Date(log.date).toLocaleDateString('de-AT'),
@@ -102,6 +117,7 @@ export const StatsView = () => {
                 actualWeight: bestWeight,
                 actualReps: bestReps,
                 machine: logMachine,
+                assisted: isAssistedPoint,
                 timestamp: new Date(log.date).getTime()
             };
         })
@@ -247,7 +263,7 @@ export const StatsView = () => {
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                             {machinesForExercise.map(m => (
                                 <button key={m} onClick={() => setSelectedMachine(m)} style={machineChip(activeMachine === m)}>
-                                    {machineLabel(m)}{exerciseBests?.byMachine?.[m] ? ` · ${exerciseBests.byMachine[m]} kg` : ''}
+                                    {machineLabel(m)}{exerciseBests?.byMachine?.[m] !== undefined && (exerciseBests.byMachine[m] > 0 || selectedAssisted) ? ` · ${exerciseBests.byMachine[m]} kg${selectedAssisted ? ' Hilfe' : ''}` : ''}
                                 </button>
                             ))}
                             {machinesForExercise.length > 1 && (
@@ -259,6 +275,12 @@ export const StatsView = () => {
                                 Gewichte verschiedener Geräte sind nicht direkt vergleichbar (andere Hebel und Kurven). Das Diagramm zeigt deshalb standardmäßig ein Gerät.
                             </div>
                         )}
+                    </div>
+                )}
+
+                {selectedAssisted && (
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', background: 'rgba(10, 132, 255, 0.08)', padding: '8px 10px', borderRadius: '8px', marginBottom: '12px' }}>
+                        Gegengewicht-Gerät: Das Diagramm zeigt deine echte Last (Körpergewicht minus Hilfe). Je weniger Hilfe, desto höher die Linie.{!(bwNow > 0) ? ' Trage dein Körpergewicht unter Ziele ein, damit ich sie berechnen kann.' : ''}
                     </div>
                 )}
 
@@ -276,7 +298,7 @@ export const StatsView = () => {
                                                 <div style={{ background: 'var(--bg-card)', padding: '12px', borderRadius: '12px', boxShadow: '0 8px 16px rgba(0,0,0,0.4)', border: '1px solid var(--border)' }}>
                                                     <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginBottom: '4px' }}>{label}{data.machine && data.machine !== 'Free Weights' ? ` · ${machineLabel(data.machine)}` : ''}</div>
                                                     <div style={{ color: 'var(--primary)', fontWeight: 'bold', fontSize: '1.1rem' }}>{data.weight} kg <span style={{fontSize: '0.7rem', color: 'var(--text-tertiary)'}}>(geschätztes 1RM)</span></div>
-                                                    <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '4px' }}>Bester Satz: {data.actualWeight}kg × {data.actualReps}</div>
+                                                    <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '4px' }}>Bester Satz: {data.actualWeight}kg{data.assisted ? ' Hilfe' : ''} × {data.actualReps}</div>
                                                 </div>
                                             );
                                         }

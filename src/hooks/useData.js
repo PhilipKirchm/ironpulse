@@ -4,7 +4,7 @@ import { isSameDay, parseISO } from 'date-fns';
 import { cycleInfo, dateKey } from '../lib/progression';
 import { activityLabel } from '../lib/cardio';
 import { PLANS, ADHOC_TYPES } from '../data/plans';
-import { EXERCISES as DEFAULT_EXERCISES } from '../data/exercises';
+import { EXERCISES as DEFAULT_EXERCISES, isAssisted } from '../data/exercises';
 
 const DataContext = createContext(null);
 
@@ -47,7 +47,10 @@ const INITIAL_DATA = {
     settings: { weeklyProgression: 12 }, // woechentliche Steigerung in Prozent
     cycleStart: null, // Beginn des 4-Wochen-Zyklus (ISO), sonst startDate
     supersets: {}, // { 'planId|dayId': [uebungIds, die mit der naechsten Uebung als Superset verbunden sind] }
-    adhocDays: {} // spontan gewaehlte Trainingsarten: { 'adhoc_upper': { id, name, exercises } }
+    adhocDays: {}, // spontan gewaehlte Trainingsarten: { 'adhoc_upper': { id, name, exercises } }
+    food: {}, // gegessen: { 'YYYY-MM-DD': [ { id, foodId, name, grams, meal, kcal, protein, carbs, fat, per100 } ] }
+    customFoods: [], // eigene Lebensmittel
+    foodCache: {} // zuletzt gescannte Produkte nach Barcode (funktioniert dann auch offline)
     // Note: We merge DEFAULT_EXERCISES + customExercises in memory
 };
 
@@ -314,9 +317,19 @@ function useDataProvider() {
         const out = {};
         (data.logs || []).forEach(log => (log.exercises || []).forEach(ex => {
             const m = ex.machine || 'Free Weights';
+            const assisted = isAssisted(ex);
             (ex.sets || []).forEach(s => {
                 const w = parseFloat(s.weight);
-                if (isNaN(w) || w <= 0) return;
+                if (isNaN(w) || s.type === 'warmup') return;
+                if (assisted) {
+                    // Gegengewicht: weniger Hilfe ist besser
+                    if (w < 0) return;
+                    const e = out[ex.id] || (out[ex.id] = { assisted: true, overall: { weight: w, machine: m }, byMachine: {} });
+                    if (e.byMachine[m] === undefined || w < e.byMachine[m]) e.byMachine[m] = w;
+                    if (w < e.overall.weight) e.overall = { weight: w, machine: m };
+                    return;
+                }
+                if (w <= 0) return;
                 const e = out[ex.id] || (out[ex.id] = { overall: { weight: 0, machine: m }, byMachine: {} });
                 if (w > (e.byMachine[m] || 0)) e.byMachine[m] = w;
                 if (w > e.overall.weight) e.overall = { weight: w, machine: m };
@@ -456,13 +469,18 @@ function useDataProvider() {
         });
     };
 
+    // Rekorde je Uebung. Normal: schwerstes Gewicht. Gegengewicht (Assisted): WENIGSTE Hilfe.
     const recalculatePRs = (logs) => {
         const prs = {};
         (logs || []).forEach(log => {
             (log.exercises || []).forEach(ex => {
+                const assisted = isAssisted(ex);
                 (ex.sets || []).forEach(s => {
                     const w = parseFloat(s.weight);
-                    if (!isNaN(w) && w > (prs[ex.id] || 0)) {
+                    if (isNaN(w) || s.type === 'warmup') return;
+                    if (assisted) {
+                        if (w >= 0 && (prs[ex.id] === undefined || w < prs[ex.id])) prs[ex.id] = w;
+                    } else if (w > (prs[ex.id] || 0)) {
                         prs[ex.id] = w;
                     }
                 });
@@ -490,6 +508,13 @@ function useDataProvider() {
     const saveCardio = (cardioLog) => {
         setData(prev => ({ ...prev, logs: [cardioLog, ...(prev.logs || [])] }));
     };
+
+    // ----- Essen -----
+    const addFoodEntry = (day, entry) => setData(prev => ({ ...prev, food: { ...(prev.food || {}), [day]: [...((prev.food || {})[day] || []), entry] } }));
+    const updateFoodEntry = (day, id, patch) => setData(prev => ({ ...prev, food: { ...(prev.food || {}), [day]: ((prev.food || {})[day] || []).map(e => e.id === id ? { ...e, ...patch } : e) } }));
+    const deleteFoodEntry = (day, id) => setData(prev => ({ ...prev, food: { ...(prev.food || {}), [day]: ((prev.food || {})[day] || []).filter(e => e.id !== id) } }));
+    const addCustomFood = (food) => setData(prev => ({ ...prev, customFoods: [food, ...(prev.customFoods || []).filter(f => f.id !== food.id)] }));
+    const cacheFood = (food) => { if (food && food.barcode) setData(prev => ({ ...prev, foodCache: { ...(prev.foodCache || {}), [food.barcode]: food } })); };
 
     const updateLog = (originalDate, updatedLog) => {
         setData(prev => {
@@ -564,14 +589,15 @@ function useDataProvider() {
         // Placeholder if we implemented strictly inside hook, but logic is in component for now.
     }
 
-    const addCustomExercise = (name, muscle) => {
+    const addCustomExercise = (name, muscle, assisted = false) => {
         const newId = name.toLowerCase().replace(/\s+/g, '_') + '_' + Date.now();
         const newEx = {
             id: newId,
             name,
             muscle,
             type: 'Custom',
-            substitutes: []
+            substitutes: [],
+            assisted: Boolean(assisted)
         };
 
         setData(prev => ({
@@ -730,6 +756,11 @@ function useDataProvider() {
         getActualWorkoutForDate,
         setDayForDate,
         saveCardio,
+        addFoodEntry,
+        updateFoodEntry,
+        deleteFoodEntry,
+        addCustomFood,
+        cacheFood,
         setAdhocDayForDate,
         saveWellness,
         updateSettings,

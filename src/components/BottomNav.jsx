@@ -1,5 +1,5 @@
 
-import { LayoutDashboard, Calendar, TrendingUp, User } from 'lucide-react';
+import { LayoutDashboard, Calendar, TrendingUp, User, Utensils } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export const BottomNav = ({ activeTab, onTabChange }) => {
@@ -35,6 +35,12 @@ export const BottomNav = ({ activeTab, onTabChange }) => {
                 onClick={() => onTabChange('stats')}
             />
             <Tab
+                icon={<Utensils size={24} />}
+                label="Essen"
+                isActive={activeTab === 'food'}
+                onClick={() => onTabChange('food')}
+            />
+            <Tab
                 icon={<User size={24} />}
                 label="Profil"
                 isActive={activeTab === 'profile'}
@@ -58,8 +64,9 @@ const Tab = ({ icon, label, isActive, onClick }) => (
             fontSize: '0.7rem',
             fontWeight: 500,
             cursor: 'pointer',
-            padding: '8px 24px', // Wider touch area
-            minWidth: '60px'
+            padding: '8px 4px', // schmal, damit 5 Tabs auf kleine Handys passen
+            flex: 1,
+            minWidth: 0
         }}
     >
         <motion.div whileTap={{ scale: 0.8 }}>{icon}</motion.div>

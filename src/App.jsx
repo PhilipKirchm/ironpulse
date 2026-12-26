@@ -10,6 +10,7 @@ import { StatsView } from './components/StatsView';
 import { CalendarView } from './components/CalendarView';
 import { BottomNav } from './components/BottomNav';
 import { ProfileView } from './components/ProfileView';
+import { FoodView } from './components/FoodView';
 import { motion, AnimatePresence } from 'framer-motion';
 
 class ErrorBoundary extends Component {
@@ -137,6 +138,7 @@ function App() {
                     )}
                     {activeTab === 'calendar' && <CalendarView onEditWorkout={editWorkout} />}
                     {activeTab === 'stats' && <StatsView />}
+                    {activeTab === 'food' && <FoodView />}
                     {activeTab === 'history' && <HistoryView onEditWorkout={editWorkout} />}
                     {activeTab === 'profile' && <ProfileView />}
                   </motion.div>

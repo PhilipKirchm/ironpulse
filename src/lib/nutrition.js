@@ -5,6 +5,8 @@
 //  - Ziel: 1 kg Koerpergewicht ~ 7700 kcal (grobe Naeherung)
 // Alles sind Schaetzwerte, keine medizinische Beratung.
 
+import { dateKey } from './progression';
+
 export const NEAT_OPTIONS = [
     { id: 'sitting', label: 'Überwiegend sitzend (Büro, wenig Gehen)', factor: 1.2 },
     { id: 'light', label: 'Etwas Bewegung im Alltag', factor: 1.3 },
@@ -65,7 +67,7 @@ export function averageSessionKcal(logs, kg, now = new Date(), days = 28) {
     return Math.round(values.reduce((a, b) => a + b, 0) / values.length);
 }
 
-const macrosFor = (kcal, kg, losing) => {
+export const macrosFor = (kcal, kg, losing) => {
     const protein = Math.round(kg * (losing ? 2.0 : 1.8));
     const fat = Math.round(kg * 0.9);
     const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
@@ -96,6 +98,8 @@ export function calorieProfile({ sex, kg, cm, age, neatId, targetKg, rateId, avg
     const trainKcal = Math.max(floor, Math.round(rawTrain));
 
     return {
+        kg,
+        delta: Math.round(delta),
         bmr: Math.round(b),
         maintenanceRest: Math.round(maintRest),
         trainBonus: Math.round(trainBonus),
@@ -110,4 +114,24 @@ export function calorieProfile({ sex, kg, cm, age, neatId, targetKg, rateId, avg
         restMacros: macrosFor(restKcal, kg, direction < 0),
         trainMacros: macrosFor(trainKcal, kg, direction < 0)
     };
+}
+
+// Verbrauch aller Einheiten eines Tages (Kraft: Uhr-kcal oder Schaetzung, Cardio: Uhr-kcal oder Schaetzung)
+export function burnedOn(logs, kg, date = new Date()) {
+    const key = dateKey(date);
+    return (logs || []).filter((l) => dateKey(l.date) === key).reduce((sum, l) => {
+        const min = (l.durationSec || 0) / 60;
+        if (l.kind === 'cardio') {
+            return sum + (l.kcal > 0 ? l.kcal : cardioKcal({ activity: l.activity, durationMin: min, distanceKm: l.distanceKm, rpe: l.rpe, kg }));
+        }
+        return sum + (l.kcalWatch > 0 ? l.kcalWatch : sessionKcal({ rpe: l.rpe, durationMin: min, kg }));
+    }, 0);
+}
+
+// Kalorien- und Makroziel fuer einen Tag: tatsaechlicher Verbrauch, sonst geplantes Training
+export function dailyTarget(profile, { burnedKcal = 0, planned = false } = {}) {
+    if (!profile) return null;
+    const burn = burnedKcal > 0 ? burnedKcal : (planned ? profile.trainBonus : 0);
+    const kcal = Math.max(profile.floor, Math.round(profile.maintenanceRest + burn + profile.delta));
+    return { kcal, burn: Math.round(burn), macros: macrosFor(kcal, profile.kg, profile.direction < 0) };
 }

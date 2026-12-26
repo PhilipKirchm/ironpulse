@@ -7,6 +7,8 @@
 //  - Akut:Chronisch-Verhaeltnis (Gabbett 2016) als Warnhinweis bei zu schnellen Spruengen.
 //  - Subjektives Wohlbefinden (Hooper-Index-artig) steuert das Tagesvolumen (Saw et al. 2016).
 
+import { isAssisted } from '../data/exercises';
+
 const DAY = 86400000;
 
 export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -31,9 +33,17 @@ export const dateKey = (d) => {
 };
 
 // ---------- Einzelne Logs ----------
+// Volumen = Last x Wiederholungen. Bei Gegengewicht-Geraeten ist die Last Koerpergewicht minus Hilfe.
 export const logVolume = (log) =>
-    (log.exercises || []).reduce((sum, ex) =>
-        sum + (ex.sets || []).reduce((s, set) => s + (set.type === 'warmup' ? 0 : toNum(set.weight) * toNum(set.reps)), 0), 0);
+    (log.exercises || []).reduce((sum, ex) => {
+        const assisted = isAssisted(ex);
+        return sum + (ex.sets || []).reduce((s, set) => {
+            if (set.type === 'warmup') return s;
+            const w = toNum(set.weight);
+            const load = assisted ? (ex.bw > 0 ? Math.max(0, ex.bw - w) : 0) : w;
+            return s + load * toNum(set.reps);
+        }, 0);
+    }, 0);
 
 export const logDurationMin = (log) => (log.durationSec > 0 ? log.durationSec / 60 : null);
 
@@ -180,33 +190,46 @@ export const isMainSet = (s) => !s.type || s.type === 'normal' || s.type === 'fa
 const roundTo = (v, step) => Math.round(v / step) * step;
 export const fmtKg = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
 
-export function suggestNext(lastSets, { factor = 1, deload = false, lastRpe = null, repMin = 8, repMax = 12 } = {}) {
+export function suggestNext(lastSets, { factor = 1, deload = false, lastRpe = null, repMin = 8, repMax = 12, assisted = false } = {}) {
     const sets = (lastSets || [])
         .filter(isMainSet)
         .map((s) => ({ w: toNum(s.weight), r: toNum(s.reps) }))
         .filter((s) => s.r > 0);
     if (sets.length === 0) return null;
 
-    const topW = Math.max(...sets.map((s) => s.w));
-    const atTop = sets.filter((s) => s.w === topW);
-    const minReps = Math.min(...atTop.map((s) => s.r));
+    // Normal: schwerstes Gewicht ist der beste Satz. Gegengewicht: die WENIGSTE Hilfe ist der beste Satz.
+    const bestW = assisted ? Math.min(...sets.map((s) => s.w)) : Math.max(...sets.map((s) => s.w));
+    const atBest = sets.filter((s) => s.w === bestW);
+    const minReps = Math.min(...atBest.map((s) => s.r));
     const setCount = factor < 1 || deload ? Math.max(1, Math.round(sets.length * (deload ? 0.6 : factor))) : null;
 
-    let weight = topW, reps = minReps, kind = 'reps';
+    let weight = bestW, reps = minReps, kind = 'reps';
     if (deload) {
         kind = 'deload';
-        if (topW > 0) weight = roundTo(topW * 0.9, 1.25); // Deload: ca. 10 % leichter
+        if (assisted) { if (bestW > 0) weight = Math.max(bestW + 2.5, roundTo(bestW * 1.1, 2.5)); } // Deload: mehr Hilfe = leichter
+        else if (bestW > 0) weight = roundTo(bestW * 0.9, 1.25); // Deload: ca. 10 % leichter
     } else if (lastRpe != null && lastRpe >= 9.5) {
         kind = 'hold';
     } else if (minReps >= repMax) {
-        if (topW > 0) { weight = roundTo(topW + Math.max(1.25, roundTo(topW * 0.025, 1.25)), 1.25); }
-        reps = repMin; kind = 'weight';
+        if (assisted) {
+            if (bestW > 0) {
+                weight = Math.max(0, bestW - Math.max(2.5, roundTo(bestW * 0.1, 2.5))); // weniger Hilfe
+                reps = repMin; kind = 'weight';
+            } else {
+                reps = minReps + 1; // schon ohne Hilfe: weiter ueber Wiederholungen steigern
+            }
+        } else {
+            if (bestW > 0) { weight = roundTo(bestW + Math.max(1.25, roundTo(bestW * 0.025, 1.25)), 1.25); }
+            reps = repMin; kind = 'weight';
+        }
     } else {
         reps = Math.min(repMax, minReps + 1);
     }
 
-    const base = weight > 0 ? `${fmtKg(weight)} kg × ${reps}` : `${reps} Wdh.`;
-    const label = { weight: 'Gewicht steigern', reps: '+1 Wdh.', hold: 'halten', deload: 'Deload' }[kind];
+    const base = assisted
+        ? (weight > 0 ? `${fmtKg(weight)} kg Hilfe × ${reps}` : `ohne Hilfe × ${reps}`)
+        : (weight > 0 ? `${fmtKg(weight)} kg × ${reps}` : `${reps} Wdh.`);
+    const label = { weight: assisted ? 'Weniger Hilfe' : 'Gewicht steigern', reps: '+1 Wdh.', hold: 'halten', deload: 'Deload' }[kind];
     return { weight, reps, kind, setCount, text: base, label };
 }
 
@@ -219,9 +242,9 @@ export function phaseInfo(week, isDeload) {
 }
 
 // ---------- Plan fuer eine Uebung: Saetze, Wiederholungen, Gewicht, optional Aufwaerm- und Dropsaetze ----------
-export function planExercise(lastSets, { deload = false, factor = 1, week = 1, lastRpe = null, isCompound = false, firstCompound = false, addDrop = false, newMachine = false } = {}) {
+export function planExercise(lastSets, { deload = false, factor = 1, week = 1, lastRpe = null, isCompound = false, firstCompound = false, addDrop = false, newMachine = false, assisted = false } = {}) {
     const main = (lastSets || []).filter(isMainSet);
-    const sug = newMachine ? null : suggestNext(main, { deload, lastRpe });
+    const sug = newMachine ? null : suggestNext(main, { deload, lastRpe, assisted });
     const lastCount = main.length || 3;
 
     let count = lastCount;
@@ -234,20 +257,22 @@ export function planExercise(lastSets, { deload = false, factor = 1, week = 1, l
         const n = Math.max(2, Math.min(count, 3));
         return {
             sets: Array.from({ length: n }, () => ({ weight: '', reps: '', type: 'normal' })),
-            text: newMachine ? 'Gewicht am neuen Gerät herantasten' : `${n} Sätze – Gewicht herantasten`,
+            text: newMachine ? (assisted ? 'Hilfe am neuen Gerät herantasten' : 'Gewicht am neuen Gerät herantasten') : `${n} Sätze – ${assisted ? 'Hilfe' : 'Gewicht'} herantasten`,
             label: newMachine ? 'Einstieg bei RPE 7' : 'noch keine Daten',
             kind: newMachine ? 'newMachine' : 'new', mainCount: n, hasDrop: false, hasWarmup: false, weight: 0, reps: 0
         };
     }
 
-    const sets = Array.from({ length: count }, () => ({ weight: sug.weight > 0 ? String(sug.weight) : '', reps: String(sug.reps), type: 'normal' }));
+    const wStr = (w) => (w > 0 || assisted ? String(w) : '');
+    const sets = Array.from({ length: count }, () => ({ weight: wStr(sug.weight), reps: String(sug.reps), type: 'normal' }));
     let hasDrop = false, hasWarmup = false, dropW = 0;
-    if (addDrop && !deload && factor === 1 && sug.weight > 0) {
-        dropW = roundTo(sug.weight * 0.8, 1.25);
+    if (addDrop && !deload && factor === 1 && (sug.weight > 0 || assisted)) {
+        // Dropsatz: Gewicht ca. 20 % runter, bei Gegengewicht ca. 25 % mehr Hilfe
+        dropW = assisted ? (sug.weight > 0 ? roundTo(sug.weight * 1.25, 2.5) : 10) : roundTo(sug.weight * 0.8, 1.25);
         sets.push({ weight: String(dropW), reps: '', type: 'drop' });
         hasDrop = true;
     }
-    if (firstCompound && sug.weight >= 40) {
+    if (firstCompound && !assisted && sug.weight >= 40) {
         sets.unshift(
             { weight: String(roundTo(sug.weight * 0.5, 1.25)), reps: '8', type: 'warmup' },
             { weight: String(roundTo(sug.weight * 0.75, 1.25)), reps: '4', type: 'warmup' }
@@ -255,8 +280,9 @@ export function planExercise(lastSets, { deload = false, factor = 1, week = 1, l
         hasWarmup = true;
     }
 
-    let text = `${count} × ${sug.reps}${sug.weight > 0 ? ` @ ${fmtKg(sug.weight)} kg` : ''}`;
-    if (hasDrop) text += ` + Dropsatz ${fmtKg(dropW)} kg`;
+    const wText = assisted ? (sug.weight > 0 ? ` @ ${fmtKg(sug.weight)} kg Hilfe` : ' ohne Hilfe') : (sug.weight > 0 ? ` @ ${fmtKg(sug.weight)} kg` : '');
+    let text = `${count} × ${sug.reps}${wText}`;
+    if (hasDrop) text += ` + Dropsatz ${fmtKg(dropW)} kg${assisted ? ' Hilfe' : ''}`;
     if (hasWarmup) text += ' · mit Aufwärmen';
     return { sets, text, label: sug.label, kind: sug.kind, mainCount: count, hasDrop, hasWarmup, weight: sug.weight, reps: sug.reps };
 }
@@ -275,7 +301,7 @@ export function buildSessionPlan({ exercises, getLast, machineOf, cycle, factor 
             deload: cycle.isDeload, factor, week: cycle.week, lastRpe: last ? last.rpe : null,
             isCompound: ex.type === 'Compound', firstCompound: i === firstComp,
             addDrop: i === lastIso && lastIso !== -1 && !cycle.isDeload && cycle.week >= 2,
-            newMachine: Boolean(last && last.otherMachine)
+            newMachine: Boolean(last && last.otherMachine), assisted: isAssisted(ex)
         });
         items[ex.id] = plan;
         const linked = linkedIds.includes(ex.id);
